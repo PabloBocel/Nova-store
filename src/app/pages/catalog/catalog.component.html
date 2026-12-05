@@ -2,16 +2,16 @@
   @if (activeQuery() && !loading() && !error()) {
     <div class="flex items-baseline justify-between gap-3">
       <h1 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight truncate">
-        Resultados para "{{ activeQuery() }}"
+        Results for "{{ activeQuery() }}"
       </h1>
       <span class="text-xs text-nova-text/65 font-medium whitespace-nowrap">
-        {{ total() }} {{ total() === 1 ? 'producto' : 'productos' }}
+        {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
       </span>
     </div>
   }
 
   @if (loading()) {
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5" aria-busy="true" aria-label="Cargando productos">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5" aria-busy="true" aria-label="Loading products">
       @for (item of skeletonPlaceholders; track item) {
         <div class="bg-nova-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
           <div class="aspect-[4/3] bg-slate-200/70"></div>
@@ -37,7 +37,7 @@
         </svg>
       </div>
       <div class="space-y-1">
-        <h2 class="text-base font-bold text-nova-text">Ocurrió un problema de conexión</h2>
+        <h2 class="text-base font-bold text-nova-text">Connection issue</h2>
         <p class="text-xs sm:text-sm text-nova-text/70">{{ error() }}</p>
       </div>
       <button
@@ -45,7 +45,7 @@
         (click)="retry()"
         class="inline-flex items-center px-4 py-2 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-semibold transition-colors cursor-pointer"
       >
-        Reintentar
+        Try again
       </button>
     </div>
   } @else if (products().length === 0) {
@@ -57,9 +57,9 @@
         </svg>
       </div>
       <div class="space-y-1">
-        <h2 class="text-base font-bold text-nova-text">No encontramos productos</h2>
+        <h2 class="text-base font-bold text-nova-text">No products found</h2>
         <p class="text-xs sm:text-sm text-nova-text/70">
-          Probá con otro nombre o explorá todos los productos disponibles.
+          Try another name or explore all available products.
         </p>
       </div>
       <button
@@ -67,7 +67,7 @@
         (click)="clearSearch()"
         class="inline-flex items-center px-4 py-2 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-semibold transition-colors cursor-pointer"
       >
-        Explorar productos
+        Browse products
       </button>
     </div>
   } @else {
@@ -78,14 +78,14 @@
     </div>
 
     @if (totalPages() > 1) {
-      <!-- Paginación Móvil -->
+      <!-- Mobile Pagination -->
       <div class="sm:hidden pt-4 border-t border-slate-200 flex flex-col items-center gap-2.5">
         <div class="inline-flex items-center gap-1.5">
           <button
             type="button"
             (click)="goToPage(currentPage() - 1)"
             [disabled]="currentPage() === 1"
-            aria-label="Página anterior"
+            aria-label="Previous page"
             class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
             [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
           >
@@ -115,7 +115,7 @@
             type="button"
             (click)="goToPage(currentPage() + 1)"
             [disabled]="currentPage() === totalPages()"
-            aria-label="Página siguiente"
+            aria-label="Next page"
             class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
             [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
           >
@@ -126,14 +126,14 @@
         </div>
 
         <span class="text-xs text-nova-text/65 whitespace-nowrap">
-          {{ fromItem() }}–{{ toItem() }} de {{ total() }} productos
+          {{ fromItem() }}–{{ toItem() }} of {{ total() }} products
         </span>
       </div>
 
-      <!-- Paginación Computadora -->
+      <!-- Desktop Pagination -->
       <div class="hidden sm:flex pt-4 border-t border-slate-200 items-center justify-between gap-4">
         <span class="text-xs text-nova-text/70 whitespace-nowrap">
-          Mostrando <strong class="text-nova-text">{{ fromItem() }}–{{ toItem() }}</strong> de <strong class="text-nova-text">{{ total() }}</strong> productos
+          Showing <strong class="text-nova-text">{{ fromItem() }}–{{ toItem() }}</strong> of <strong class="text-nova-text">{{ total() }}</strong> products
         </span>
 
         <div class="inline-flex items-center gap-1.5">
@@ -141,7 +141,7 @@
             type="button"
             (click)="goToPage(currentPage() - 1)"
             [disabled]="currentPage() === 1"
-            aria-label="Página anterior"
+            aria-label="Previous page"
             class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
             [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
           >
@@ -171,7 +171,7 @@
             type="button"
             (click)="goToPage(currentPage() + 1)"
             [disabled]="currentPage() === totalPages()"
-            aria-label="Página siguiente"
+            aria-label="Next page"
             class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
             [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
           >

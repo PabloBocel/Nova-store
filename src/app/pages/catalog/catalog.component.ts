@@ -94,7 +94,7 @@ export class CatalogComponent {
 
           return request$.pipe(
             catchError(() => {
-              this.error.set('No pudimos cargar los productos en este momento.');
+              this.error.set('We could not load the products right now.');
               return of(null);
             }),
           );
@@ -144,7 +144,7 @@ export class CatalogComponent {
     request$
       .pipe(
         catchError(() => {
-          this.error.set('No pudimos cargar los productos en este momento.');
+          this.error.set('We could not load the products right now.');
           return of(null);
         }),
       )

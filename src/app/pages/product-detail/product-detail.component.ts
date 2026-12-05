@@ -111,12 +111,12 @@ export class ProductDetailComponent {
         switchMap((params) => {
           const id = Number(params.get('id'));
           if (!Number.isFinite(id) || id <= 0) {
-            this.error.set('Producto no encontrado.');
+            this.error.set('Product not found.');
             return of(null);
           }
           return this.productService.getProductById(id).pipe(
             catchError(() => {
-              this.error.set('No pudimos cargar la información de este producto.');
+              this.error.set('We could not load this product right now.');
               return of(null);
             }),
           );
@@ -152,7 +152,7 @@ export class ProductDetailComponent {
   scrollToReviews(event: Event): void {
     event.preventDefault();
     if (typeof document !== 'undefined') {
-      document.getElementById('opiniones')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 }

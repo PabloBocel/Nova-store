@@ -8,7 +8,7 @@ let nextStarInstanceId = 0;
   selector: 'app-star-rating',
   standalone: true,
   template: `
-    <div class="inline-flex items-center gap-0.5" [attr.aria-label]="'Calificación ' + rating().toFixed(1) + ' de 5'">
+    <div class="inline-flex items-center gap-0.5" [attr.aria-label]="'Rating ' + rating().toFixed(1) + ' out of 5'">
       @for (star of stars(); track $index) {
         @if (star === 'full') {
           <svg [class]="sizeClass() + ' text-nova-accent shrink-0'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
