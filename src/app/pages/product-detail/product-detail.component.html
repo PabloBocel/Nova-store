@@ -1,4 +1,4 @@
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
   @if (loading()) {
     <div class="animate-pulse space-y-5" aria-busy="true" aria-label="Loading product details">
       <div class="h-4 w-56 rounded bg-slate-200"></div>
@@ -48,7 +48,13 @@
       <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="9 18 15 12 9 6" />
       </svg>
-      <span class="text-nova-secondary font-medium">{{ categoryLabel() }}</span>
+      <a
+        routerLink="/"
+        [queryParams]="{ category: item.category }"
+        class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
+      >
+        {{ categoryLabel() }}
+      </a>
       <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="9 18 15 12 9 6" />
       </svg>
@@ -58,10 +64,10 @@
     </nav>
 
     <!-- Tarjeta principal del producto -->
-    <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
       <!-- Gallery (Desktop vertical rail + Mobile strip) -->
       <div class="lg:col-span-6 space-y-3">
-        <div class="flex gap-4 items-start">
+        <div class="flex gap-4 items-center">
           @if (galleryImages().length > 1) {
             <div class="hidden lg:flex flex-col gap-2.5 shrink-0">
               @for (img of galleryImages(); track $index) {
@@ -80,7 +86,7 @@
             </div>
           }
 
-          <div class="relative flex-1 aspect-[4/3] rounded-2xl bg-nova-bg p-6 sm:p-8 flex items-center justify-center overflow-hidden">
+          <div class="relative flex-1 aspect-[4/3] lg:min-h-[400px] rounded-2xl bg-nova-bg p-6 sm:p-8 flex items-center justify-center overflow-hidden">
             @if (item.discountPercentage >= 5) {
               <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-nova-accent text-nova-white text-xs font-bold z-10">
                 -{{ discountRound() }}%
@@ -240,11 +246,11 @@
             @if (item.dimensions) {
               <li>
                 <strong class="font-semibold text-nova-text">Dimensions:</strong>
-                {{ item.dimensions.width }} × {{ item.dimensions.height }} × {{ item.dimensions.depth }} cm
+                {{ item.dimensions.width }} × {{ item.dimensions.height }} × {{ item.dimensions.depth }}
               </li>
             }
             <li>
-              <strong class="font-semibold text-nova-text">Weight:</strong> {{ item.weight }} oz
+              <strong class="font-semibold text-nova-text">Weight:</strong> {{ item.weight }}
             </li>
             <li>
               <strong class="font-semibold text-nova-text">Minimum order:</strong> {{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unit' : 'units' }}
@@ -311,15 +317,8 @@
                   </div>
                   <div class="min-w-0">
                     <div class="text-sm font-semibold text-nova-text truncate">{{ review.reviewerName }}</div>
-                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-nova-text/60">
-                      <span>{{ review.date | date:'d MMM, y' }}</span>
-                      <span class="inline-flex items-center gap-1 text-nova-secondary font-medium">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                          <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
-                        Verified purchase
-                      </span>
+                    <div class="text-xs text-nova-text/60">
+                      {{ review.date | date:'d MMM, y' }}
                     </div>
                   </div>
                 </div>
@@ -395,15 +394,8 @@
                   </div>
                   <div class="min-w-0">
                     <div class="text-sm font-semibold text-nova-text truncate">{{ review.reviewerName }}</div>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-nova-text/60">
-                      <span>{{ review.date | date:'d MMM, y' }}</span>
-                      <span class="inline-flex items-center gap-1 text-nova-secondary font-medium">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                          <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
-                        Verified purchase
-                      </span>
+                    <div class="text-xs text-nova-text/60">
+                      {{ review.date | date:'d MMM, y' }}
                     </div>
                   </div>
                 </div>

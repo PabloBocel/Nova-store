@@ -1,13 +1,29 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { Product } from '../../models/product.model';
-import { ProductService } from '../../services/product.service';
-import { SearchStateService } from '../../services/search-state.service';
+import { ProductService, formatCategoryLabel } from '../../services/product.service';
+import { FEATURED_CATEGORY_SLUGS, SearchStateService } from '../../services/search-state.service';
 
 type PageToken = number | 'ellipsis';
+type CatalogViewMode = 'home' | 'category' | 'search';
+
+interface CategoryGroup {
+  slug: string;
+  label: string;
+  products: Product[];
+}
 
 @Component({
   selector: 'app-catalog',
@@ -18,31 +34,72 @@ type PageToken = number | 'ellipsis';
 export class CatalogComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly titleService = inject(Title);
   private readonly productService = inject(ProductService);
   private readonly searchState = inject(SearchStateService);
 
   protected readonly pageSize = 16;
+  protected readonly groupsPerPage = 4;
   protected readonly skeletonPlaceholders = Array.from({ length: 8 }, (_, i) => i);
+  protected readonly homeSkeletonRows = [0, 1];
+  protected readonly homeSkeletonCards = [0, 1, 2, 3, 4];
+
+  protected readonly carouselTracks = viewChildren<ElementRef<HTMLElement>>('carouselTrack');
 
   protected readonly products = signal<Product[]>([]);
+  protected readonly allGroups = signal<CategoryGroup[]>([]);
   protected readonly total = signal(0);
   protected readonly currentPage = signal(1);
   protected readonly activeQuery = signal('');
+  protected readonly activeCategory = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
+  protected readonly viewMode = computed<CatalogViewMode>(() => {
+    if (this.activeQuery()) return 'search';
+    if (this.activeCategory()) return 'category';
+    return 'home';
+  });
+
+  protected readonly activeCategoryLabel = computed(() => {
+    const slug = this.activeCategory();
+    return slug ? formatCategoryLabel(slug) : '';
+  });
+
+  protected readonly visibleGroups = computed(() => {
+    const groups = this.allGroups();
+    const start = (this.currentPage() - 1) * this.groupsPerPage;
+    return groups.slice(start, start + this.groupsPerPage);
+  });
+
+  protected readonly activePageSize = computed(() =>
+    this.viewMode() === 'home' ? this.groupsPerPage : this.pageSize,
+  );
+
+  protected readonly activeTotalCount = computed(() =>
+    this.viewMode() === 'home' ? this.allGroups().length : this.total(),
+  );
+
   protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.total() / this.pageSize)),
+    Math.max(1, Math.ceil(this.activeTotalCount() / this.activePageSize())),
   );
 
   protected readonly fromItem = computed(() => {
-    if (this.total() === 0) return 0;
-    return (this.currentPage() - 1) * this.pageSize + 1;
+    if (this.activeTotalCount() === 0) return 0;
+    return (this.currentPage() - 1) * this.activePageSize() + 1;
   });
 
   protected readonly toItem = computed(() =>
-    Math.min(this.currentPage() * this.pageSize, this.total()),
+    Math.min(this.currentPage() * this.activePageSize(), this.activeTotalCount()),
   );
+
+  protected readonly countUnitLabel = computed(() => {
+    const count = this.activeTotalCount();
+    if (this.viewMode() === 'home') {
+      return count === 1 ? 'category' : 'categories';
+    }
+    return count === 1 ? 'product' : 'products';
+  });
 
   protected readonly pageTokens = computed<PageToken[]>(() => {
     const total = this.totalPages();
@@ -66,17 +123,108 @@ export class CatalogComponent {
   });
 
   constructor() {
+    effect((onCleanup) => {
+      const tracks = this.carouselTracks();
+      const disposers: (() => void)[] = [];
+
+      for (const ref of tracks) {
+        const el = ref.nativeElement;
+        let isDown = false;
+        let hasDragged = false;
+        let suppressNextClick = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+
+        const onMouseDown = (e: MouseEvent) => {
+          if (e.button !== 0) return;
+          isDown = true;
+          hasDragged = false;
+          startX = e.pageX - el.offsetLeft;
+          startScrollLeft = el.scrollLeft;
+          el.classList.remove('scroll-smooth');
+          el.classList.add('cursor-grabbing');
+        };
+
+        const onMouseMove = (e: MouseEvent) => {
+          if (!isDown) return;
+          const x = e.pageX - el.offsetLeft;
+          const dx = x - startX;
+          if (Math.abs(dx) > 6) {
+            hasDragged = true;
+            e.preventDefault();
+            el.scrollLeft = startScrollLeft - dx;
+          }
+        };
+
+        const stopDrag = () => {
+          if (!isDown) return;
+          isDown = false;
+          el.classList.add('scroll-smooth');
+          el.classList.remove('cursor-grabbing');
+          if (hasDragged) {
+            suppressNextClick = true;
+            setTimeout(() => {
+              suppressNextClick = false;
+            }, 60);
+          }
+        };
+
+        const onClickCapture = (e: MouseEvent) => {
+          if (suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressNextClick = false;
+          }
+        };
+
+        el.addEventListener('mousedown', onMouseDown);
+        el.addEventListener('mousemove', onMouseMove);
+        el.addEventListener('mouseup', stopDrag);
+        el.addEventListener('mouseleave', stopDrag);
+        el.addEventListener('click', onClickCapture, true);
+
+        disposers.push(() => {
+          el.removeEventListener('mousedown', onMouseDown);
+          el.removeEventListener('mousemove', onMouseMove);
+          el.removeEventListener('mouseup', stopDrag);
+          el.removeEventListener('mouseleave', stopDrag);
+          el.removeEventListener('click', onClickCapture, true);
+        });
+      }
+
+      onCleanup(() => {
+        for (const dispose of disposers) {
+          dispose();
+        }
+      });
+    });
+
     this.route.queryParamMap
       .pipe(
         tap((params) => {
           const q = (params.get('q') ?? '').trim();
+          const catParam = (params.get('category') ?? '').trim();
+          const category = q ? null : catParam || null;
           const rawPage = Number(params.get('page') ?? '1');
           const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
           this.activeQuery.set(q);
+          this.activeCategory.set(category);
           this.currentPage.set(page);
+
           if (this.searchState.searchQuery() !== q) {
             this.searchState.setQuery(q);
+          }
+          if (this.searchState.selectedCategory() !== category) {
+            this.searchState.setCategory(category);
+          }
+
+          if (q) {
+            this.titleService.setTitle(`Search: ${q} — NOVA Store`);
+          } else if (category) {
+            this.titleService.setTitle(`${formatCategoryLabel(category)} — NOVA Store`);
+          } else {
+            this.titleService.setTitle('NOVA Store');
           }
 
           this.loading.set(true);
@@ -84,15 +232,31 @@ export class CatalogComponent {
         }),
         switchMap((params) => {
           const q = (params.get('q') ?? '').trim();
+          const catParam = (params.get('category') ?? '').trim();
+          const category = q ? null : catParam || null;
           const rawPage = Number(params.get('page') ?? '1');
           const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
           const skip = (page - 1) * this.pageSize;
 
-          const request$ = q
-            ? this.productService.searchProducts(q, this.pageSize, skip)
-            : this.productService.getProducts(this.pageSize, skip);
+          if (q) {
+            return this.productService.searchProducts(q, this.pageSize, skip).pipe(
+              catchError(() => {
+                this.error.set('We could not load the products right now.');
+                return of(null);
+              }),
+            );
+          }
 
-          return request$.pipe(
+          if (category) {
+            return this.productService.getProductsByCategory(category, this.pageSize, skip).pipe(
+              catchError(() => {
+                this.error.set('We could not load products for this category right now.');
+                return of(null);
+              }),
+            );
+          }
+
+          return this.productService.getAllProducts().pipe(
             catchError(() => {
               this.error.set('We could not load the products right now.');
               return of(null);
@@ -105,19 +269,44 @@ export class CatalogComponent {
         this.loading.set(false);
         if (!response) {
           this.products.set([]);
+          this.allGroups.set([]);
           this.total.set(0);
           return;
         }
-        this.products.set(response.products);
-        this.total.set(response.total);
+
+        if (this.viewMode() === 'home') {
+          const groups = this.groupProductsByCategory(response.products);
+          this.allGroups.set(groups);
+          this.products.set([]);
+          this.total.set(response.total);
+        } else {
+          this.allGroups.set([]);
+          this.products.set(response.products);
+          this.total.set(response.total);
+        }
       });
+  }
+
+  scrollCarousel(trackEl: HTMLElement, direction: -1 | 1): void {
+    trackEl.scrollBy({ left: direction * 540, behavior: 'smooth' });
+  }
+
+  openCategory(slug: string): void {
+    this.searchState.clear();
+    this.searchState.setCategory(slug);
+    void this.router.navigate(['/'], { queryParams: { category: slug } });
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages() || page === this.currentPage()) return;
     const q = this.activeQuery();
+    const cat = this.activeCategory();
     const queryParams: Record<string, string | number> = {};
     if (q) queryParams['q'] = q;
+    else if (cat) queryParams['category'] = cat;
     if (page > 1) queryParams['page'] = page;
 
     void this.router.navigate(['/'], { queryParams });
@@ -127,19 +316,24 @@ export class CatalogComponent {
   }
 
   clearSearch(): void {
-    this.searchState.clear();
+    this.searchState.reset();
     void this.router.navigate(['/']);
   }
 
   retry(): void {
+    const mode = this.viewMode();
     const q = this.activeQuery();
+    const cat = this.activeCategory();
     const skip = (this.currentPage() - 1) * this.pageSize;
     this.loading.set(true);
     this.error.set(null);
 
-    const request$ = q
-      ? this.productService.searchProducts(q, this.pageSize, skip)
-      : this.productService.getProducts(this.pageSize, skip);
+    const request$ =
+      mode === 'search'
+        ? this.productService.searchProducts(q, this.pageSize, skip)
+        : mode === 'category' && cat
+          ? this.productService.getProductsByCategory(cat, this.pageSize, skip)
+          : this.productService.getAllProducts();
 
     request$
       .pipe(
@@ -150,10 +344,44 @@ export class CatalogComponent {
       )
       .subscribe((response) => {
         this.loading.set(false);
-        if (response) {
+        if (!response) return;
+        if (mode === 'home') {
+          this.allGroups.set(this.groupProductsByCategory(response.products));
+          this.total.set(response.total);
+        } else {
           this.products.set(response.products);
           this.total.set(response.total);
         }
       });
+  }
+
+  private groupProductsByCategory(items: Product[]): CategoryGroup[] {
+    const map = new Map<string, Product[]>();
+    for (const item of items) {
+      const list = map.get(item.category);
+      if (list) {
+        list.push(item);
+      } else {
+        map.set(item.category, [item]);
+      }
+    }
+
+    const orderedSlugs: string[] = [];
+    for (const slug of FEATURED_CATEGORY_SLUGS) {
+      if (map.has(slug)) {
+        orderedSlugs.push(slug);
+      }
+    }
+    for (const slug of map.keys()) {
+      if (!orderedSlugs.includes(slug)) {
+        orderedSlugs.push(slug);
+      }
+    }
+
+    return orderedSlugs.map((slug) => ({
+      slug,
+      label: formatCategoryLabel(slug),
+      products: map.get(slug) ?? [],
+    }));
   }
 }

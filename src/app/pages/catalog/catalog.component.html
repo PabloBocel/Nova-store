@@ -1,5 +1,5 @@
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
-  @if (activeQuery() && !loading() && !error()) {
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6 sm:space-y-8">
+  @if (viewMode() === 'search' && !loading() && !error()) {
     <div class="flex items-baseline justify-between gap-3">
       <h1 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight truncate">
         Results for "{{ activeQuery() }}"
@@ -8,25 +8,63 @@
         {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
       </span>
     </div>
+  } @else if (viewMode() === 'category' && !loading() && !error()) {
+    <div class="flex items-baseline justify-between gap-3">
+      <h1 class="text-lg sm:text-xl font-bold text-nova-primary tracking-tight">
+        {{ activeCategoryLabel() }}
+      </h1>
+      <span class="text-xs text-nova-text/65 font-medium whitespace-nowrap">
+        {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
+      </span>
+    </div>
   }
 
   @if (loading()) {
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5" aria-busy="true" aria-label="Loading products">
-      @for (item of skeletonPlaceholders; track item) {
-        <div class="bg-nova-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
-          <div class="aspect-[4/3] bg-slate-200/70"></div>
-          <div class="p-3 sm:p-4 space-y-2.5">
-            <div class="h-3 w-16 rounded bg-slate-200"></div>
-            <div class="h-4 w-full rounded bg-slate-200"></div>
-            <div class="h-4 w-2/3 rounded bg-slate-200"></div>
-            <div class="pt-2 border-t border-nova-bg flex items-center justify-between">
-              <div class="h-5 w-16 rounded bg-slate-200"></div>
-              <div class="h-3.5 w-10 rounded bg-slate-200"></div>
+    @if (viewMode() === 'home') {
+      <div class="space-y-8" aria-busy="true" aria-label="Loading products">
+        @for (row of homeSkeletonRows; track row) {
+          <div class="space-y-3 animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-6 w-36 rounded bg-slate-200"></div>
+              <div class="h-4 w-16 rounded bg-slate-200"></div>
+            </div>
+            <div class="flex gap-3 sm:gap-4 overflow-hidden">
+              @for (card of homeSkeletonCards; track card) {
+                <div class="w-[156px] sm:w-[256px] shrink-0 bg-nova-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div class="aspect-[4/3] bg-slate-200/70"></div>
+                  <div class="p-3 sm:p-4 space-y-2.5">
+                    <div class="h-3 w-16 rounded bg-slate-200"></div>
+                    <div class="h-4 w-full rounded bg-slate-200"></div>
+                    <div class="h-4 w-2/3 rounded bg-slate-200"></div>
+                    <div class="pt-2 border-t border-nova-bg flex items-center justify-between">
+                      <div class="h-5 w-16 rounded bg-slate-200"></div>
+                      <div class="h-3.5 w-10 rounded bg-slate-200"></div>
+                    </div>
+                  </div>
+                </div>
+              }
             </div>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5" aria-busy="true" aria-label="Loading products">
+        @for (item of skeletonPlaceholders; track item) {
+          <div class="bg-nova-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
+            <div class="aspect-[4/3] bg-slate-200/70"></div>
+            <div class="p-3 sm:p-4 space-y-2.5">
+              <div class="h-3 w-16 rounded bg-slate-200"></div>
+              <div class="h-4 w-full rounded bg-slate-200"></div>
+              <div class="h-4 w-2/3 rounded bg-slate-200"></div>
+              <div class="pt-2 border-t border-nova-bg flex items-center justify-between">
+                <div class="h-5 w-16 rounded bg-slate-200"></div>
+                <div class="h-3.5 w-10 rounded bg-slate-200"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
   } @else if (error()) {
     <div class="bg-nova-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
       <div class="w-12 h-12 rounded-2xl bg-nova-bg text-nova-accent mx-auto flex items-center justify-center">
@@ -47,6 +85,67 @@
       >
         Try again
       </button>
+    </div>
+  } @else if (viewMode() === 'home') {
+    <!-- Home View: Single-Row Horizontal Category Carousels -->
+    <div class="space-y-7 sm:space-y-8">
+      @for (group of visibleGroups(); track group.slug) {
+        <section class="space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">
+              {{ group.label }}
+            </h2>
+
+            <div class="flex items-center gap-3">
+              <div class="hidden sm:inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  (click)="scrollCarousel(track, -1)"
+                  [attr.aria-label]="'Scroll ' + group.label + ' left'"
+                  class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  (click)="scrollCarousel(track, 1)"
+                  [attr.aria-label]="'Scroll ' + group.label + ' right'"
+                  class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                (click)="openCategory(group.slug)"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-nova-secondary hover:text-nova-primary transition-colors cursor-pointer"
+              >
+                <span>View all</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div
+            #carouselTrack
+            #track
+            class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth select-none cursor-grab py-1.5 gap-3 sm:gap-4"
+          >
+            @for (product of group.products; track product.id) {
+              <div class="w-[156px] sm:w-[256px] shrink-0 snap-start">
+                <app-product-card [product]="product" />
+              </div>
+            }
+          </div>
+        </section>
+      }
     </div>
   } @else if (products().length === 0) {
     <div class="bg-nova-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
@@ -76,111 +175,111 @@
         <app-product-card [product]="product" />
       }
     </div>
+  }
 
-    @if (totalPages() > 1) {
-      <!-- Mobile Pagination -->
-      <div class="sm:hidden pt-4 border-t border-slate-200 flex flex-col items-center gap-2.5">
-        <div class="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            (click)="goToPage(currentPage() - 1)"
-            [disabled]="currentPage() === 1"
-            aria-label="Previous page"
-            class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
-            [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+  @if (!loading() && !error() && totalPages() > 1) {
+    <!-- Mobile Pagination -->
+    <div class="sm:hidden pt-4 border-t border-slate-200 flex flex-col items-center gap-2.5">
+      <div class="inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          (click)="goToPage(currentPage() - 1)"
+          [disabled]="currentPage() === 1"
+          aria-label="Previous page"
+          class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
+          [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
 
-          @for (token of pageTokens(); track $index) {
-            @if (token === 'ellipsis') {
-              <span class="px-1 text-xs font-semibold text-nova-text/45 select-none">…</span>
-            } @else {
-              <button
-                type="button"
-                (click)="goToPage(token)"
-                class="w-9 h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                [class]="token === currentPage()
-                  ? 'bg-nova-primary text-nova-white'
-                  : 'bg-nova-white border border-slate-200 text-nova-text hover:border-nova-secondary'"
-              >
-                {{ token }}
-              </button>
-            }
+        @for (token of pageTokens(); track $index) {
+          @if (token === 'ellipsis') {
+            <span class="px-1 text-xs font-semibold text-nova-text/45 select-none">…</span>
+          } @else {
+            <button
+              type="button"
+              (click)="goToPage(token)"
+              class="w-9 h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+              [class]="token === currentPage()
+                ? 'bg-nova-primary text-nova-white'
+                : 'bg-nova-white border border-slate-200 text-nova-text hover:border-nova-secondary'"
+            >
+              {{ token }}
+            </button>
           }
+        }
 
-          <button
-            type="button"
-            (click)="goToPage(currentPage() + 1)"
-            [disabled]="currentPage() === totalPages()"
-            aria-label="Next page"
-            class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
-            [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-
-        <span class="text-xs text-nova-text/65 whitespace-nowrap">
-          {{ fromItem() }}–{{ toItem() }} of {{ total() }} products
-        </span>
+        <button
+          type="button"
+          (click)="goToPage(currentPage() + 1)"
+          [disabled]="currentPage() === totalPages()"
+          aria-label="Next page"
+          class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
+          [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
       </div>
 
-      <!-- Desktop Pagination -->
-      <div class="hidden sm:flex pt-4 border-t border-slate-200 items-center justify-between gap-4">
-        <span class="text-xs text-nova-text/70 whitespace-nowrap">
-          Showing <strong class="text-nova-text">{{ fromItem() }}–{{ toItem() }}</strong> of <strong class="text-nova-text">{{ total() }}</strong> products
-        </span>
+      <span class="text-xs text-nova-text/65 whitespace-nowrap">
+        {{ fromItem() }}–{{ toItem() }} of {{ activeTotalCount() }} {{ countUnitLabel() }}
+      </span>
+    </div>
 
-        <div class="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            (click)="goToPage(currentPage() - 1)"
-            [disabled]="currentPage() === 1"
-            aria-label="Previous page"
-            class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
-            [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+    <!-- Desktop Pagination -->
+    <div class="hidden sm:flex pt-4 border-t border-slate-200 items-center justify-between gap-4">
+      <span class="text-xs text-nova-text/70 whitespace-nowrap">
+        Showing <strong class="text-nova-text">{{ fromItem() }}–{{ toItem() }}</strong> of <strong class="text-nova-text">{{ activeTotalCount() }}</strong> {{ countUnitLabel() }}
+      </span>
 
-          @for (token of pageTokens(); track $index) {
-            @if (token === 'ellipsis') {
-              <span class="px-1.5 text-xs font-semibold text-nova-text/45 select-none">…</span>
-            } @else {
-              <button
-                type="button"
-                (click)="goToPage(token)"
-                class="w-9 h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                [class]="token === currentPage()
-                  ? 'bg-nova-primary text-nova-white'
-                  : 'bg-nova-white border border-slate-200 text-nova-text hover:border-nova-secondary'"
-              >
-                {{ token }}
-              </button>
-            }
+      <div class="inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          (click)="goToPage(currentPage() - 1)"
+          [disabled]="currentPage() === 1"
+          aria-label="Previous page"
+          class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
+          [class]="currentPage() === 1 ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        @for (token of pageTokens(); track $index) {
+          @if (token === 'ellipsis') {
+            <span class="px-1.5 text-xs font-semibold text-nova-text/45 select-none">…</span>
+          } @else {
+            <button
+              type="button"
+              (click)="goToPage(token)"
+              class="w-9 h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+              [class]="token === currentPage()
+                ? 'bg-nova-primary text-nova-white'
+                : 'bg-nova-white border border-slate-200 text-nova-text hover:border-nova-secondary'"
+            >
+              {{ token }}
+            </button>
           }
+        }
 
-          <button
-            type="button"
-            (click)="goToPage(currentPage() + 1)"
-            [disabled]="currentPage() === totalPages()"
-            aria-label="Next page"
-            class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
-            [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
+        <button
+          type="button"
+          (click)="goToPage(currentPage() + 1)"
+          [disabled]="currentPage() === totalPages()"
+          aria-label="Next page"
+          class="w-9 h-9 rounded-lg border border-slate-200 bg-nova-white flex items-center justify-center transition-colors"
+          [class]="currentPage() === totalPages() ? 'text-nova-text/30 cursor-not-allowed' : 'text-nova-primary hover:border-nova-secondary cursor-pointer'"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
       </div>
-    }
+    </div>
   }
 </section>

@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { StarRatingComponent } from '../../components/star-rating/star-rating.component';
@@ -21,6 +22,7 @@ interface RatingBreakdownRow {
 })
 export class ProductDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly titleService = inject(Title);
   private readonly productService = inject(ProductService);
 
   protected readonly product = signal<Product | null>(null);
@@ -126,6 +128,9 @@ export class ProductDetailComponent {
       .subscribe((prod) => {
         this.loading.set(false);
         this.product.set(prod);
+        this.titleService.setTitle(
+          prod ? `${prod.title} — NOVA Store` : 'Product Unavailable — NOVA Store',
+        );
       });
   }
 

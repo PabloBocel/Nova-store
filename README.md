@@ -1,59 +1,48 @@
-# NovaStore
+# NOVA Store
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Aplicación web de catálogo de productos desarrollada en **Angular** y **Tailwind CSS** para la prueba técnica de *Programador Web y Diseñador Junior*, conectada en vivo a la API pública [DummyJSON Products](https://dummyjson.com/products).
 
-## Development server
+> **URL pública:** *(pendiente de publicación en Cloudflare Pages)*
 
-To start a local development server, run:
+## Funcionalidades principales
 
-```bash
-ng serve
-```
+- **Catálogo en vivo y navegación híbrida por categorías:** Vista inicial (`Home`) agrupada por categorías con carruseles horizontales deslizables, menú desplegable `Categories` con las 24 categorías de la API y pestañas rápidas de acceso directo.
+- **Búsqueda por nombre optimizada:** Barra de búsqueda en el encabezado con *debounce* de `300 ms` y cancelación automática de peticiones previas (`switchMap`), sincronizada con parámetros de URL (`?q=`).
+- **Detalle completo del producto (`/product/:id`):** Galería interactiva de imágenes, precio con porcentaje de descuento, especificaciones reales de la API (garantía, envío, política de devoluciones, disponibilidad, SKU, dimensiones, peso, pedido mínimo y etiquetas) y sección de reseñas con distribución porcentual y medias estrellas.
+- **Diseño responsivo y ruta 404:** Adaptada para computadora y dispositivos móviles, con página dedicada para rutas no encontradas (`**`).
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Paleta oficial aplicada
 
-## Code scaffolding
+| Rol | Código hexadecimal |
+| :--- | :--- |
+| Primario | `#174B5B` |
+| Secundario | `#329D9C` |
+| Acento | `#E8A23D` |
+| Fondo | `#F4F6F8` |
+| Texto | `#263238` |
+| Blanco | `#FFFFFF` |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Stack y estructura
 
-```bash
-ng generate component component-name
-```
+- **Angular 22** (componentes *standalone*, Signals, Router, `HttpClient` con `fetch`)
+- **Tailwind CSS v4** (`@tailwindcss/postcss`) con tipografía **Plus Jakarta Sans** e íconos SVG de **Lucide**
+- `src/app/models/` — Interfaces tipadas del esquema DummyJSON
+- `src/app/services/` — Consumo HTTP (`ProductService`) y estado compartido de búsqueda/categorías (`SearchStateService`)
+- `src/app/components/` — `HeaderComponent`, `FooterComponent`, `ProductCardComponent`, `StarRatingComponent`
+- `src/app/pages/` — `CatalogComponent`, `ProductDetailComponent`, `NotFoundComponent`
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Ejecución local
 
 ```bash
-ng test
+# Instalar dependencias
+npm install
+
+# Servidor de desarrollo (http://localhost:4200)
+npm start
+
+# Build de producción (dist/nova-store/browser)
+npm run build
+
+# Pruebas unitarias
+npm test
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
