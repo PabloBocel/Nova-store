@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-nova-primary: #174B5B;
+  --color-nova-secondary: #329D9C;
+  --color-nova-accent: #E8A23D;
+  --color-nova-bg: #F4F6F8;
+  --color-nova-text: #263238;
+  --color-nova-white: #FFFFFF;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-nova-bg);
+    color: var(--color-nova-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

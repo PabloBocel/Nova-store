@@ -1,0 +1,437 @@
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+  @if (loading()) {
+    <div class="animate-pulse space-y-5" aria-busy="true" aria-label="Cargando detalle del producto">
+      <div class="h-4 w-56 rounded bg-slate-200"></div>
+      <div class="bg-nova-white border border-slate-200 rounded-2xl p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-6 aspect-[4/3] rounded-2xl bg-slate-200/70"></div>
+        <div class="lg:col-span-6 space-y-4">
+          <div class="h-4 w-28 rounded bg-slate-200"></div>
+          <div class="h-8 w-3/4 rounded bg-slate-200"></div>
+          <div class="h-8 w-32 rounded bg-slate-200"></div>
+          <div class="h-4 w-full rounded bg-slate-200"></div>
+          <div class="h-4 w-5/6 rounded bg-slate-200"></div>
+          <div class="h-4 w-2/3 rounded bg-slate-200"></div>
+        </div>
+      </div>
+    </div>
+  } @else if (error() || !product()) {
+    <div class="bg-nova-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-nova-bg text-nova-accent mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h1 class="text-base font-bold text-nova-text">Producto no disponible</h1>
+        <p class="text-xs sm:text-sm text-nova-text/70">{{ error() || 'El producto solicitado no existe.' }}</p>
+      </div>
+      <a
+        routerLink="/"
+        class="inline-flex items-center px-4 py-2 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-semibold transition-colors"
+      >
+        Ir al inicio
+      </a>
+    </div>
+  } @else {
+    @let item = product()!;
+
+    <!-- Breadcrumb limpio sin flecha de regreso -->
+    <nav class="flex items-center flex-wrap gap-1.5 text-xs" aria-label="Ruta de navegación">
+      <a
+        routerLink="/"
+        class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
+      >
+        Inicio
+      </a>
+      <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+      <span class="text-nova-secondary font-medium">{{ categoryLabel() }}</span>
+      <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+      <span class="text-nova-text font-semibold truncate max-w-[230px] sm:max-w-md">
+        {{ item.title }}
+      </span>
+    </nav>
+
+    <!-- Tarjeta principal del producto -->
+    <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Galería (Desktop vertical rail + Mobile strip) -->
+      <div class="lg:col-span-6 space-y-3">
+        <div class="flex gap-4 items-start">
+          @if (galleryImages().length > 1) {
+            <div class="hidden lg:flex flex-col gap-2.5 shrink-0">
+              @for (img of galleryImages(); track $index) {
+                <button
+                  type="button"
+                  (click)="selectImage($index)"
+                  [attr.aria-label]="'Ver imagen ' + ($index + 1)"
+                  class="w-20 h-20 p-2 rounded-xl bg-nova-bg border-2 transition-all cursor-pointer flex items-center justify-center overflow-hidden"
+                  [class]="$index === activeImageIndex()
+                    ? 'border-nova-secondary bg-nova-white shadow-xs'
+                    : 'border-slate-200 hover:border-nova-primary/40'"
+                >
+                  <img [src]="img" [alt]="item.title + ' miniatura ' + ($index + 1)" class="w-full h-full object-contain" />
+                </button>
+              }
+            </div>
+          }
+
+          <div class="relative flex-1 aspect-[4/3] rounded-2xl bg-nova-bg p-6 sm:p-8 flex items-center justify-center overflow-hidden">
+            @if (item.discountPercentage >= 5) {
+              <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-nova-accent text-nova-white text-xs font-bold z-10">
+                -{{ discountRound() }}%
+              </span>
+            }
+
+            @if (galleryImages().length > 1) {
+              <button
+                type="button"
+                (click)="prevImage()"
+                aria-label="Imagen anterior"
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-nova-white/95 border border-slate-200 hover:border-nova-secondary text-nova-primary shadow-xs flex items-center justify-center transition-colors cursor-pointer z-10"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+            }
+
+            <img
+              [src]="currentImage()"
+              [alt]="item.title"
+              class="w-full h-full object-contain"
+            />
+
+            @if (galleryImages().length > 1) {
+              <button
+                type="button"
+                (click)="nextImage()"
+                aria-label="Imagen siguiente"
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-nova-white/95 border border-slate-200 hover:border-nova-secondary text-nova-primary shadow-xs flex items-center justify-center transition-colors cursor-pointer z-10"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (galleryImages().length > 1) {
+          <div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+            @for (img of galleryImages(); track $index) {
+              <button
+                type="button"
+                (click)="selectImage($index)"
+                [attr.aria-label]="'Ver imagen ' + ($index + 1)"
+                class="w-16 h-16 p-1.5 rounded-xl bg-nova-bg border-2 shrink-0 transition-all cursor-pointer flex items-center justify-center overflow-hidden"
+                [class]="$index === activeImageIndex()
+                  ? 'border-nova-secondary bg-nova-white'
+                  : 'border-slate-200'"
+              >
+                <img [src]="img" [alt]="item.title + ' miniatura ' + ($index + 1)" class="w-full h-full object-contain" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Información del producto -->
+      <div class="lg:col-span-6 space-y-4 sm:space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-nova-secondary uppercase tracking-wider">
+            {{ eyebrow() }}
+          </span>
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold"
+            [class]="isLowOrOutStock()
+              ? 'bg-nova-accent/15 text-nova-accent'
+              : 'bg-nova-secondary/15 text-nova-primary'"
+          >
+            {{ item.availabilityStatus }}
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-nova-text tracking-tight leading-tight">
+            {{ item.title }}
+          </h1>
+          <a
+            href="#opiniones"
+            (click)="scrollToReviews($event)"
+            class="inline-flex items-center gap-2 text-xs hover:underline text-nova-text"
+          >
+            <app-star-rating [rating]="item.rating" size="md" />
+            <span class="font-bold text-nova-text">{{ item.rating | number:'1.1-1' }}</span>
+            <span class="text-nova-text/60">({{ item.reviews.length }} {{ item.reviews.length === 1 ? 'opinión' : 'opiniones' }})</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-baseline gap-3 py-3 border-y border-nova-bg">
+          <span class="text-2xl sm:text-3xl font-extrabold text-nova-primary">
+            {{ item.price | currency:'USD':'symbol':'1.2-2' }}
+          </span>
+          @if (originalPrice(); as orig) {
+            <span class="text-sm line-through text-nova-text/45">
+              {{ orig | currency:'USD':'symbol':'1.2-2' }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-nova-accent/15 text-nova-accent text-xs font-bold">
+              -{{ discountRound() }}%
+            </span>
+          }
+        </div>
+
+        <!-- Metadatos limpios con íconos Lucide -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-nova-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <div class="text-sm text-nova-text/85 leading-snug">
+              <strong class="text-nova-text font-semibold">Garantía:</strong> {{ item.warrantyInformation }}
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-nova-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1" y="3" width="15" height="13" rx="2" />
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            <div class="text-sm text-nova-text/85 leading-snug">
+              <strong class="text-nova-text font-semibold">Envío:</strong> {{ item.shippingInformation }}
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-nova-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <div class="text-sm text-nova-text/85 leading-snug">
+              <strong class="text-nova-text font-semibold">Devoluciones:</strong> {{ item.returnPolicy }}
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-nova-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+            <div class="text-sm text-nova-text/85 leading-snug">
+              <strong class="text-nova-text font-semibold">Disponibilidad:</strong> {{ item.stock }} unidades · SKU {{ item.sku }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Descripción y detalles técnicos reales del API -->
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <p class="text-sm text-nova-text/85 leading-relaxed">
+            {{ item.description }}
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-nova-text/85 marker:text-nova-secondary">
+            @if (item.dimensions) {
+              <li>
+                <strong class="font-semibold text-nova-text">Dimensiones:</strong>
+                {{ item.dimensions.width }} × {{ item.dimensions.height }} × {{ item.dimensions.depth }} cm
+              </li>
+            }
+            <li>
+              <strong class="font-semibold text-nova-text">Peso:</strong> {{ item.weight }} oz
+            </li>
+            <li>
+              <strong class="font-semibold text-nova-text">Pedido mínimo:</strong> {{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unidad' : 'unidades' }}
+            </li>
+            @if (item.tags.length > 0) {
+              <li>
+                <strong class="font-semibold text-nova-text">Etiquetas:</strong> {{ item.tags.join(', ') }}
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Opiniones -->
+    @if (item.reviews.length > 0) {
+      <section id="opiniones" class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8">
+        <!-- Vista Computadora -->
+        <div class="hidden md:block space-y-7">
+          <div class="space-y-4">
+            <h2 class="text-lg font-bold text-nova-primary">Opiniones</h2>
+
+            <div class="grid grid-cols-12 gap-6 items-center pb-6 border-b border-slate-200">
+              <div class="col-span-4 space-y-1.5">
+                <div class="text-4xl font-extrabold text-nova-primary leading-none">
+                  {{ reviewsAverage() | number:'1.1-1' }}
+                </div>
+                <div class="pt-1">
+                  <app-star-rating [rating]="reviewsAverage()" size="lg" />
+                </div>
+                <div class="text-xs font-medium text-nova-text/65">
+                  Basado en {{ item.reviews.length }} {{ item.reviews.length === 1 ? 'opinión' : 'opiniones' }}
+                </div>
+              </div>
+
+              <div class="col-span-8 max-w-md space-y-2">
+                @for (row of ratingBreakdown(); track row.stars) {
+                  <div class="flex items-center gap-3">
+                    <div class="w-14 flex items-center justify-end gap-1 text-xs font-semibold text-nova-text shrink-0">
+                      <span>{{ row.stars }}</span>
+                      <svg class="w-3.5 h-3.5 text-nova-accent shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    </div>
+                    <div class="flex-1 h-2.5 rounded-full bg-nova-bg overflow-hidden">
+                      <div class="h-full rounded-full bg-nova-accent transition-all duration-300" [style.width.%]="row.pct"></div>
+                    </div>
+                    <span class="w-10 text-right text-xs font-medium text-nova-text/70 tabular-nums shrink-0">{{ row.pct }}%</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-200">
+            @for (review of desktopVisibleReviews(); track $index) {
+              <div class="py-5 first:pt-0 last:pb-0 space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-nova-bg border border-slate-200 text-nova-primary flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-nova-text truncate">{{ review.reviewerName }}</div>
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-nova-text/60">
+                      <span>{{ review.date | date:'d MMM, y' }}</span>
+                      <span class="inline-flex items-center gap-1 text-nova-secondary font-medium">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                          <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        Compra verificada
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pl-12">
+                  <app-star-rating [rating]="review.rating" size="md" />
+                </div>
+
+                <p class="text-sm text-nova-text/85 leading-relaxed pl-12">
+                  {{ review.comment }}
+                </p>
+              </div>
+            }
+          </div>
+
+          @if (item.reviews.length > 3) {
+            <div class="pt-2 flex justify-center">
+              <button
+                type="button"
+                (click)="toggleReviews()"
+                class="px-6 py-2 rounded-full border border-nova-primary/25 bg-nova-white hover:border-nova-secondary hover:text-nova-secondary text-xs font-semibold text-nova-primary transition-colors cursor-pointer"
+              >
+                {{ showAllReviews() ? 'Ver menos reseñas' : 'Ver más reseñas (' + (item.reviews.length - 3) + ')' }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Vista Móvil -->
+        <div class="md:hidden space-y-5">
+          <div class="space-y-4 pb-4 border-b border-slate-200">
+            <h2 class="text-lg font-bold text-nova-primary">Opiniones</h2>
+
+            <div class="space-y-1">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl font-extrabold text-nova-primary leading-none">
+                  {{ reviewsAverage() | number:'1.1-1' }}
+                </span>
+                <app-star-rating [rating]="reviewsAverage()" size="lg" />
+              </div>
+              <div class="text-xs text-nova-text/75">
+                de <strong class="text-nova-text">{{ item.reviews.length }} {{ item.reviews.length === 1 ? 'opinión' : 'opiniones' }}</strong>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              @for (row of ratingBreakdown(); track row.stars) {
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 inline-flex items-center justify-between text-xs font-semibold text-nova-text shrink-0">
+                    <span>{{ row.stars }}</span>
+                    <svg class="w-3.5 h-3.5 text-nova-accent shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  </span>
+                  <div class="flex-1 h-2 rounded-full bg-nova-bg overflow-hidden">
+                    <div class="h-full rounded-full bg-nova-accent transition-all duration-300" [style.width.%]="row.pct"></div>
+                  </div>
+                  <span class="w-9 text-right text-xs font-medium text-nova-text/75 tabular-nums shrink-0">{{ row.pct }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-200">
+            @for (review of mobileVisibleReviews(); track $index) {
+              <div class="py-4 first:pt-0 last:pb-0 space-y-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-nova-bg border border-slate-200 text-nova-primary flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-nova-text truncate">{{ review.reviewerName }}</div>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-nova-text/60">
+                      <span>{{ review.date | date:'d MMM, y' }}</span>
+                      <span class="inline-flex items-center gap-1 text-nova-secondary font-medium">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                          <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        Compra verificada
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-0.5">
+                  <app-star-rating [rating]="review.rating" size="md" />
+                </div>
+
+                <p class="text-sm text-nova-text/85 leading-relaxed">
+                  {{ review.comment }}
+                </p>
+              </div>
+            }
+          </div>
+
+          @if (item.reviews.length > 2) {
+            <div class="pt-1">
+              <button
+                type="button"
+                (click)="toggleReviews()"
+                class="w-full py-2.5 px-4 rounded-full border border-nova-primary/25 bg-nova-white hover:border-nova-secondary text-xs font-semibold text-nova-primary transition-colors cursor-pointer"
+              >
+                {{ showAllReviews() ? 'Ver menos reseñas' : 'Ver más reseñas (' + (item.reviews.length - 2) + ')' }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>
