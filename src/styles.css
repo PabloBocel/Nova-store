@@ -11,6 +11,10 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: only light;
+  }
+
   html,
   body {
     background-color: var(--color-nova-bg);
