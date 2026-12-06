@@ -129,7 +129,7 @@ export class ProductDetailComponent {
         this.loading.set(false);
         this.product.set(prod);
         this.titleService.setTitle(
-          prod ? `${prod.title} — NOVA Store` : 'Product Unavailable — NOVA Store',
+          prod ? `${prod.title} - NOVA Store` : 'Product Unavailable - NOVA Store',
         );
       });
   }
