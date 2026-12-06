@@ -2,7 +2,7 @@
 
 Aplicación web de catálogo de productos desarrollada en **Angular** y **Tailwind CSS** para la prueba técnica de *Programador Web y Diseñador Junior*, conectada en vivo a la API pública [DummyJSON Products](https://dummyjson.com/products).
 
-> **URL pública:** *(pendiente de publicación en Cloudflare Pages)*
+> **URL pública:** https://nova-store.andresbocel0.workers.dev
 
 ## Funcionalidades principales
 
