@@ -3,7 +3,32 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, filter, of } from 'rxjs';
 import { ProductService, formatCategoryLabel } from '../../services/product.service';
+import { ReservationService } from '../../services/reservation.service';
 import { FEATURED_CATEGORY_SLUGS, SearchStateService } from '../../services/search-state.service';
+
+interface WhatsNewItem {
+  title: string;
+  description: string;
+  badge: string;
+}
+
+const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  {
+    title: 'Online reservations available',
+    description: 'Choose Store Pickup or Home Delivery directly from any product card or detail page.',
+    badge: 'New',
+  },
+  {
+    title: 'Interactive calendar & 24h schedule',
+    description: 'Pick any upcoming date from today onward with simulated 24-hour time availability.',
+    badge: 'New',
+  },
+  {
+    title: 'Quick filters & sorting',
+    description: 'Toggle In stock or On sale and sort products by price or customer rating.',
+    badge: 'v2',
+  },
+];
 
 @Component({
   selector: 'app-header',
@@ -12,13 +37,17 @@ import { FEATURED_CATEGORY_SLUGS, SearchStateService } from '../../services/sear
 })
 export class HeaderComponent {
   protected readonly searchState = inject(SearchStateService);
+  protected readonly reservationService = inject(ReservationService);
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly searchInput$ = new Subject<string>();
 
   protected readonly categoriesMenuOpen = signal(false);
+  protected readonly bellOpen = signal(false);
+  protected readonly bellUnread = signal(true);
   protected readonly isCatalogRoute = signal(true);
+  protected readonly whatsNewItems = WHATS_NEW_ITEMS;
 
   protected readonly allCategories = computed(() => this.searchState.categories());
 
@@ -45,6 +74,7 @@ export class HeaderComponent {
       .subscribe((e) => {
         this.updateRouteFlag(e.urlAfterRedirects);
         this.categoriesMenuOpen.set(false);
+        this.bellOpen.set(false);
       });
 
     this.productService
@@ -68,12 +98,21 @@ export class HeaderComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.categoriesMenuOpen()) return;
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    const insideMenu = target.closest('.cat-menu-root');
-    if (!insideMenu || !this.hostRef.nativeElement.contains(insideMenu)) {
-      this.categoriesMenuOpen.set(false);
+
+    if (this.categoriesMenuOpen()) {
+      const insideMenu = target.closest('.cat-menu-root');
+      if (!insideMenu || !this.hostRef.nativeElement.contains(insideMenu)) {
+        this.categoriesMenuOpen.set(false);
+      }
+    }
+
+    if (this.bellOpen()) {
+      const insideBell = target.closest('.bell-menu-root');
+      if (!insideBell || !this.hostRef.nativeElement.contains(insideBell)) {
+        this.bellOpen.set(false);
+      }
     }
   }
 
@@ -82,15 +121,37 @@ export class HeaderComponent {
     if (this.categoriesMenuOpen()) {
       this.categoriesMenuOpen.set(false);
     }
+    if (this.bellOpen()) {
+      this.bellOpen.set(false);
+    }
   }
 
   toggleCategoriesMenu(event: Event): void {
     event.stopPropagation();
+    this.bellOpen.set(false);
     this.categoriesMenuOpen.update((open) => !open);
+  }
+
+  toggleBell(event: Event): void {
+    event.stopPropagation();
+    this.categoriesMenuOpen.set(false);
+    this.bellUnread.set(false);
+    this.bellOpen.update((open) => !open);
+  }
+
+  closeBell(): void {
+    this.bellOpen.set(false);
+  }
+
+  openReservations(): void {
+    this.categoriesMenuOpen.set(false);
+    this.bellOpen.set(false);
+    this.reservationService.openPanel();
   }
 
   selectCategory(slug: string | null): void {
     this.categoriesMenuOpen.set(false);
+    this.bellOpen.set(false);
     this.searchState.clear();
     this.searchState.setCategory(slug);
     void this.router.navigate(['/'], {
@@ -100,6 +161,7 @@ export class HeaderComponent {
 
   onSearchInput(value: string): void {
     this.categoriesMenuOpen.set(false);
+    this.bellOpen.set(false);
     this.searchState.setQuery(value);
     this.searchInput$.next(value);
   }
@@ -107,6 +169,7 @@ export class HeaderComponent {
   onSearchSubmit(event: Event): void {
     event.preventDefault();
     this.categoriesMenuOpen.set(false);
+    this.bellOpen.set(false);
     this.applySearchNavigation(this.searchState.searchQuery());
   }
 
@@ -117,6 +180,7 @@ export class HeaderComponent {
 
   goHome(): void {
     this.categoriesMenuOpen.set(false);
+    this.bellOpen.set(false);
     this.searchState.reset();
     void this.router.navigate(['/']);
   }

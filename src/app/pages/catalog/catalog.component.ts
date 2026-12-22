@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  HostListener,
   computed,
   effect,
   inject,
@@ -18,6 +19,7 @@ import { FEATURED_CATEGORY_SLUGS, SearchStateService } from '../../services/sear
 
 type PageToken = number | 'ellipsis';
 type CatalogViewMode = 'home' | 'category' | 'search';
+type SortOption = 'default' | 'price-asc' | 'price-desc' | 'rating-desc';
 
 interface CategoryGroup {
   slug: string;
@@ -54,6 +56,25 @@ export class CatalogComponent {
   protected readonly activeCategory = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly onlyInStock = signal(false);
+  protected readonly onlyOnSale = signal(false);
+  protected readonly sortBy = signal<SortOption>('default');
+  protected readonly filtersSheetOpen = signal(false);
+
+  protected readonly sortOptions: readonly { value: SortOption; label: string }[] = [
+    { value: 'default', label: 'Featured' },
+    { value: 'price-asc', label: 'Price: Low to High' },
+    { value: 'price-desc', label: 'Price: High to Low' },
+    { value: 'rating-desc', label: 'Top Rated' },
+  ];
+
+  protected readonly activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.onlyInStock()) count++;
+    if (this.onlyOnSale()) count++;
+    if (this.sortBy() !== 'default') count++;
+    return count;
+  });
 
   protected readonly viewMode = computed<CatalogViewMode>(() => {
     if (this.activeQuery()) return 'search';
@@ -66,9 +87,22 @@ export class CatalogComponent {
     return slug ? formatCategoryLabel(slug) : '';
   });
 
+  protected readonly filteredProducts = computed(() => this.applyFiltersAndSort(this.products()));
+
+  protected readonly filteredGroups = computed(() => {
+    return this.allGroups()
+      .map((group) => ({
+        ...group,
+        products: this.applyFiltersAndSort(group.products),
+      }))
+      .filter((group) => group.products.length > 0);
+  });
+
   protected readonly visibleGroups = computed(() => {
-    const groups = this.allGroups();
-    const start = (this.currentPage() - 1) * this.groupsPerPage;
+    const groups = this.filteredGroups();
+    const maxPage = Math.max(1, Math.ceil(groups.length / this.groupsPerPage));
+    const safePage = Math.min(this.currentPage(), maxPage);
+    const start = (safePage - 1) * this.groupsPerPage;
     return groups.slice(start, start + this.groupsPerPage);
   });
 
@@ -76,9 +110,25 @@ export class CatalogComponent {
     this.viewMode() === 'home' ? this.groupsPerPage : this.pageSize,
   );
 
-  protected readonly activeTotalCount = computed(() =>
-    this.viewMode() === 'home' ? this.allGroups().length : this.total(),
-  );
+  protected readonly activeTotalCount = computed(() => {
+    if (this.viewMode() === 'home') {
+      return this.filteredGroups().length;
+    }
+    if (this.onlyInStock() || this.onlyOnSale()) {
+      return this.filteredProducts().length;
+    }
+    return this.total();
+  });
+
+  protected readonly displayedItemCount = computed(() => {
+    if (this.viewMode() === 'home') {
+      return this.filteredGroups().reduce((sum, group) => sum + group.products.length, 0);
+    }
+    if (this.onlyInStock() || this.onlyOnSale()) {
+      return this.filteredProducts().length;
+    }
+    return this.total();
+  });
 
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.activeTotalCount() / this.activePageSize())),
@@ -220,9 +270,9 @@ export class CatalogComponent {
           }
 
           if (q) {
-            this.titleService.setTitle(`Search: ${q} — NOVA Store`);
+            this.titleService.setTitle(`Search: ${q} - NOVA Store`);
           } else if (category) {
-            this.titleService.setTitle(`${formatCategoryLabel(category)} — NOVA Store`);
+            this.titleService.setTitle(`${formatCategoryLabel(category)} - NOVA Store`);
           } else {
             this.titleService.setTitle('NOVA Store');
           }
@@ -285,6 +335,69 @@ export class CatalogComponent {
           this.total.set(response.total);
         }
       });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.filtersSheetOpen()) {
+      this.filtersSheetOpen.set(false);
+    }
+  }
+
+  toggleInStock(): void {
+    this.onlyInStock.update((v) => !v);
+    this.currentPage.set(1);
+  }
+
+  toggleOnSale(): void {
+    this.onlyOnSale.update((v) => !v);
+    this.currentPage.set(1);
+  }
+
+  setSort(value: string): void {
+    if (
+      value === 'default' ||
+      value === 'price-asc' ||
+      value === 'price-desc' ||
+      value === 'rating-desc'
+    ) {
+      this.sortBy.set(value);
+      this.currentPage.set(1);
+    }
+  }
+
+  resetFilters(): void {
+    this.onlyInStock.set(false);
+    this.onlyOnSale.set(false);
+    this.sortBy.set('default');
+    this.currentPage.set(1);
+  }
+
+  openFiltersSheet(): void {
+    this.filtersSheetOpen.set(true);
+  }
+
+  closeFiltersSheet(): void {
+    this.filtersSheetOpen.set(false);
+  }
+
+  private applyFiltersAndSort(items: Product[]): Product[] {
+    let list = [...items];
+    if (this.onlyInStock()) {
+      list = list.filter((p) => p.stock > 0 && p.availabilityStatus !== 'Out of Stock');
+    }
+    if (this.onlyOnSale()) {
+      list = list.filter((p) => p.discountPercentage >= 5);
+    }
+    const sort = this.sortBy();
+    if (sort === 'price-asc') {
+      list.sort((a, b) => a.price - b.price);
+    } else if (sort === 'price-desc') {
+      list.sort((a, b) => b.price - a.price);
+    } else if (sort === 'rating-desc') {
+      list.sort((a, b) => b.rating - a.rating);
+    }
+    return list;
   }
 
   scrollCarousel(trackEl: HTMLElement, direction: -1 | 1): void {

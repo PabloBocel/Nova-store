@@ -1,21 +1,104 @@
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6 sm:space-y-8">
-  @if (viewMode() === 'search' && !loading() && !error()) {
-    <div class="flex items-baseline justify-between gap-3">
-      <h1 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight truncate">
-        Results for "{{ activeQuery() }}"
-      </h1>
-      <span class="text-xs text-nova-text/65 font-medium whitespace-nowrap">
-        {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
-      </span>
+<section class="max-w-[1240px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+  <!-- Shared Frameless Filter & Sort Strip (Home, Category & Search) -->
+  @if (!loading() && !error() && (viewMode() !== 'home' || allGroups().length > 0)) {
+    <!-- Desktop Filter Strip -->
+    <div class="hidden sm:flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-200/80">
+      <div class="flex flex-wrap items-center gap-5">
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="onlyInStock()"
+          (click)="toggleInStock()"
+          class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer group transition-colors"
+          [class]="onlyInStock() ? 'text-nova-primary' : 'text-nova-text/75 hover:text-nova-primary'"
+        >
+          <span
+            class="w-8 h-[18px] rounded-full p-0.5 flex items-center transition-colors"
+            [class]="onlyInStock() ? 'bg-nova-secondary justify-end' : 'bg-slate-300 group-hover:bg-slate-400/80 justify-start'"
+          >
+            <span class="w-3.5 h-3.5 rounded-full bg-nova-white shadow-xs"></span>
+          </span>
+          <span>In stock</span>
+        </button>
+
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="onlyOnSale()"
+          (click)="toggleOnSale()"
+          class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer group transition-colors"
+          [class]="onlyOnSale() ? 'text-nova-primary' : 'text-nova-text/75 hover:text-nova-primary'"
+        >
+          <span
+            class="w-8 h-[18px] rounded-full p-0.5 flex items-center transition-colors"
+            [class]="onlyOnSale() ? 'bg-nova-accent justify-end' : 'bg-slate-300 group-hover:bg-slate-400/80 justify-start'"
+          >
+            <span class="w-3.5 h-3.5 rounded-full bg-nova-white shadow-xs"></span>
+          </span>
+          <span>On sale</span>
+        </button>
+
+        @if (activeFilterCount() > 0) {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="text-xs font-semibold text-nova-secondary hover:text-nova-primary underline cursor-pointer"
+          >
+            Reset
+          </button>
+        }
+      </div>
+
+      <div class="flex items-center gap-3 min-w-0">
+        @if (viewMode() === 'search') {
+          <span class="text-xs font-medium text-nova-text/65 truncate max-w-[260px]">
+            Results for <strong class="text-nova-primary">"{{ activeQuery() }}"</strong> ({{ displayedItemCount() }})
+          </span>
+        } @else {
+          <span class="text-xs font-medium text-nova-text/60 whitespace-nowrap">
+            {{ displayedItemCount() }} {{ displayedItemCount() === 1 ? 'product' : 'products' }}
+          </span>
+        }
+
+        <select
+          aria-label="Sort products"
+          [value]="sortBy()"
+          (change)="setSort($any($event.target).value)"
+          class="h-8 pl-3 pr-7 rounded-lg bg-nova-white border border-slate-200 hover:border-nova-secondary focus:border-nova-secondary focus:outline-none text-xs font-semibold text-nova-primary cursor-pointer"
+        >
+          @for (opt of sortOptions; track opt.value) {
+            <option [value]="opt.value">Sort: {{ opt.label }}</option>
+          }
+        </select>
+      </div>
     </div>
-  } @else if (viewMode() === 'category' && !loading() && !error()) {
-    <div class="flex items-baseline justify-between gap-3">
-      <h1 class="text-lg sm:text-xl font-bold text-nova-primary tracking-tight">
-        {{ activeCategoryLabel() }}
-      </h1>
-      <span class="text-xs text-nova-text/65 font-medium whitespace-nowrap">
-        {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
-      </span>
+
+    <!-- Mobile Compact Filter Row -->
+    <div class="flex sm:hidden items-center justify-between gap-2">
+      <div class="text-xs font-medium text-nova-text/70 truncate">
+        @if (viewMode() === 'search') {
+          Results for <strong class="text-nova-primary">"{{ activeQuery() }}"</strong> ({{ displayedItemCount() }})
+        } @else {
+          {{ displayedItemCount() }} {{ displayedItemCount() === 1 ? 'product' : 'products' }}
+        }
+      </div>
+      <button
+        type="button"
+        (click)="openFiltersSheet()"
+        class="h-8 px-3 rounded-full bg-nova-white border border-slate-200 text-xs font-bold text-nova-primary inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+      >
+        <svg class="w-3.5 h-3.5 text-nova-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="7" y1="12" x2="17" y2="12" />
+          <line x1="10" y1="18" x2="14" y2="18" />
+        </svg>
+        <span>Filters</span>
+        @if (activeFilterCount() > 0) {
+          <span class="w-4 h-4 rounded-full bg-nova-primary text-nova-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums">
+            {{ activeFilterCount() }}
+          </span>
+        }
+      </button>
     </div>
   }
 
@@ -88,66 +171,80 @@
     </div>
   } @else if (viewMode() === 'home') {
     <!-- Home View: Single-Row Horizontal Category Carousels -->
-    <div class="space-y-7 sm:space-y-8">
-      @for (group of visibleGroups(); track group.slug) {
-        <section class="space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">
-              {{ group.label }}
-            </h2>
+    @if (visibleGroups().length === 0) {
+      <div class="bg-nova-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
+        <h2 class="text-base font-bold text-nova-text">No matching products</h2>
+        <p class="text-xs sm:text-sm text-nova-text/70">Try turning off one of the active filters to browse all categories.</p>
+        <button
+          type="button"
+          (click)="resetFilters()"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Reset filters
+        </button>
+      </div>
+    } @else {
+      <div class="space-y-6 sm:space-y-8">
+        @for (group of visibleGroups(); track group.slug) {
+          <section class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">
+                {{ group.label }}
+              </h2>
 
-            <div class="flex items-center gap-3">
-              <div class="hidden sm:inline-flex items-center gap-1.5">
+              <div class="flex items-center gap-3">
+                <div class="hidden sm:inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    (click)="scrollCarousel(track, -1)"
+                    [attr.aria-label]="'Scroll ' + group.label + ' left'"
+                    class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="scrollCarousel(track, 1)"
+                    [attr.aria-label]="'Scroll ' + group.label + ' right'"
+                    class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  (click)="scrollCarousel(track, -1)"
-                  [attr.aria-label]="'Scroll ' + group.label + ' left'"
-                  class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+                  (click)="openCategory(group.slug)"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-nova-secondary hover:text-nova-primary transition-colors cursor-pointer"
                 >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  (click)="scrollCarousel(track, 1)"
-                  [attr.aria-label]="'Scroll ' + group.label + ' right'"
-                  class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <span>View all</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>
                 </button>
               </div>
-
-              <button
-                type="button"
-                (click)="openCategory(group.slug)"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-nova-secondary hover:text-nova-primary transition-colors cursor-pointer"
-              >
-                <span>View all</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
             </div>
-          </div>
 
-          <div
-            #carouselTrack
-            #track
-            class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth select-none cursor-grab py-1.5 gap-3 sm:gap-4"
-          >
-            @for (product of group.products; track product.id) {
-              <div class="w-[156px] sm:w-[256px] shrink-0 snap-start">
-                <app-product-card [product]="product" />
-              </div>
-            }
-          </div>
-        </section>
-      }
-    </div>
-  } @else if (products().length === 0) {
+            <div
+              #carouselTrack
+              #track
+              class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth select-none cursor-grab py-1.5 gap-2.5 sm:gap-4"
+            >
+              @for (product of group.products; track product.id) {
+                <div class="w-[172px] sm:w-[256px] shrink-0 snap-start">
+                  <app-product-card [product]="product" />
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  } @else if (filteredProducts().length === 0) {
     <div class="bg-nova-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
       <div class="w-12 h-12 rounded-2xl bg-nova-bg text-nova-secondary mx-auto flex items-center justify-center">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -158,20 +255,24 @@
       <div class="space-y-1">
         <h2 class="text-base font-bold text-nova-text">No products found</h2>
         <p class="text-xs sm:text-sm text-nova-text/70">
-          Try another name or explore all available products.
+          @if (activeFilterCount() > 0) {
+            Try clearing your active filters or browsing another category.
+          } @else {
+            Try another name or explore all available products.
+          }
         </p>
       </div>
       <button
         type="button"
-        (click)="clearSearch()"
+        (click)="activeFilterCount() > 0 ? resetFilters() : clearSearch()"
         class="inline-flex items-center px-4 py-2 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-semibold transition-colors cursor-pointer"
       >
-        Browse products
+        {{ activeFilterCount() > 0 ? 'Reset filters' : 'Browse products' }}
       </button>
     </div>
   } @else {
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-      @for (product of products(); track product.id) {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+      @for (product of filteredProducts(); track product.id) {
         <app-product-card [product]="product" />
       }
     </div>
@@ -283,3 +384,116 @@
     </div>
   }
 </section>
+
+<!-- Mobile Filters & Sort Bottom Sheet -->
+@if (filtersSheetOpen()) {
+  <div
+    class="sm:hidden fixed inset-0 z-50 bg-black/45 flex flex-col justify-end anim-fade-in"
+    (click)="closeFiltersSheet()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Filters and Sort"
+  >
+    <div
+      class="bg-nova-white rounded-t-3xl shadow-2xl max-h-[82vh] flex flex-col anim-sheet-up"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="pt-2.5 pb-1 flex justify-center shrink-0">
+        <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+      </div>
+
+      <div class="px-5 py-2.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h2 class="text-sm font-bold text-nova-primary">Filters &amp; Sort</h2>
+        <button
+          type="button"
+          (click)="closeFiltersSheet()"
+          aria-label="Close filters"
+          class="w-8 h-8 rounded-full bg-nova-bg text-nova-text flex items-center justify-center text-sm font-bold cursor-pointer"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold text-nova-text/55 uppercase tracking-wider">Sort by</div>
+          <div class="space-y-1">
+            @for (opt of sortOptions; track opt.value) {
+              <button
+                type="button"
+                (click)="setSort(opt.value)"
+                class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
+                [class]="sortBy() === opt.value
+                  ? 'bg-nova-primary text-nova-white'
+                  : 'text-nova-text hover:bg-nova-bg'"
+              >
+                <span>{{ opt.label }}</span>
+                @if (sortBy() === opt.value) {
+                  <span class="w-1.5 h-1.5 rounded-full bg-nova-accent"></span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="h-px bg-slate-200"></div>
+
+        <div class="space-y-3">
+          <div class="text-[11px] font-bold text-nova-text/55 uppercase tracking-wider">Filters</div>
+
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="onlyInStock()"
+            (click)="toggleInStock()"
+            class="w-full py-1.5 text-xs font-semibold flex items-center justify-between cursor-pointer"
+          >
+            <span class="text-nova-text">In stock only</span>
+            <span
+              class="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors"
+              [class]="onlyInStock() ? 'bg-nova-secondary justify-end' : 'bg-slate-300 justify-start'"
+            >
+              <span class="w-4 h-4 rounded-full bg-nova-white shadow-xs"></span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="onlyOnSale()"
+            (click)="toggleOnSale()"
+            class="w-full py-1.5 text-xs font-semibold flex items-center justify-between cursor-pointer"
+          >
+            <span class="text-nova-text">On sale (5%+)</span>
+            <span
+              class="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors"
+              [class]="onlyOnSale() ? 'bg-nova-accent justify-end' : 'bg-slate-300 justify-start'"
+            >
+              <span class="w-4 h-4 rounded-full bg-nova-white shadow-xs"></span>
+            </span>
+          </button>
+        </div>
+
+        @if (activeFilterCount() > 0) {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="w-full py-2 text-xs font-semibold text-nova-secondary underline cursor-pointer"
+          >
+            Reset filters ({{ activeFilterCount() }})
+          </button>
+        }
+      </div>
+
+      <div class="p-4 border-t border-slate-200 shrink-0">
+        <button
+          type="button"
+          (click)="closeFiltersSheet()"
+          class="w-full h-10 rounded-xl bg-nova-primary hover:bg-nova-secondary text-nova-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  </div>
+}

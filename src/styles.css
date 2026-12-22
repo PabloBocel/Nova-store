@@ -33,3 +33,42 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.anim-sheet-up {
+  animation: slideUpSheet 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-drawer-right {
+  animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-fade-in {
+  animation: fadeBackdrop 0.2s ease-out forwards;
+}

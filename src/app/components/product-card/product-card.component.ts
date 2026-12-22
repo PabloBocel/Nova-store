@@ -19,4 +19,20 @@ export class ProductCardComponent {
   });
 
   protected readonly discountRound = computed(() => Math.round(this.product().discountPercentage));
+
+  protected readonly originalPrice = computed(() => {
+    const p = this.product();
+    if (p.discountPercentage < 5) return null;
+    return p.price / (1 - p.discountPercentage / 100);
+  });
+
+  protected readonly isOutOfStock = computed(() => {
+    const p = this.product();
+    return p.stock <= 0 || p.availabilityStatus === 'Out of Stock';
+  });
+
+  protected readonly isLowStock = computed(() => {
+    const p = this.product();
+    return !this.isOutOfStock() && (p.stock <= 10 || p.availabilityStatus === 'Low Stock');
+  });
 }
