@@ -327,7 +327,7 @@ export class ReserveComponent {
 
     const addressText =
       this.deliveryMode() === 'pickup'
-        ? 'NOVA Store Main Branch'
+        ? 'NOVA Store · Pickup Counter'
         : `${this.address().trim()}, ${this.city().trim()}`;
 
     const created = this.reservationService.createReservation({

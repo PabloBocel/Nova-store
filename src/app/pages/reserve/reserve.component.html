@@ -276,7 +276,7 @@
                     <div class="text-sm font-bold text-nova-text">{{ customerName() }}</div>
                     @if (deliveryMode() === 'pickup') {
                       <div class="text-xs text-nova-text/70 leading-relaxed">
-                        NOVA Store Main Branch<br />
+                        NOVA Store · Pickup Counter<br />
                         Mon to Sat, 09:00 to 19:00<br />
                         {{ contactInfo() }}
                       </div>
@@ -303,7 +303,7 @@
                       {{ deliveryMode() === 'pickup' ? 'Pickup contact details' : 'Delivery address & contact' }}
                     </span>
                     @if (deliveryMode() === 'pickup') {
-                      <span class="text-[11px] text-nova-text/55">Main Branch · 09:00 to 19:00</span>
+                      <span class="text-[11px] text-nova-text/55">Pickup Counter · 09:00 to 19:00</span>
                     }
                   </div>
 
@@ -672,7 +672,7 @@
 
           <p class="text-xs sm:text-sm text-nova-text/70 max-w-md mx-auto leading-relaxed">
             @if (res.deliveryMode === 'pickup') {
-              Present your confirmation code at NOVA Store Main Branch when picking up your item.
+              Present your confirmation code at NOVA Store when picking up your item.
             } @else {
               Your home delivery window is scheduled. Keep this confirmation code for reference.
             }

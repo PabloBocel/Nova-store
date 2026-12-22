@@ -54,7 +54,7 @@ describe('ReservationService', () => {
       unitPrice: 50,
       quantity: 1,
       deliveryMode: 'pickup',
-      addressText: 'NOVA Store Main Branch',
+      addressText: 'NOVA Store · Pickup Counter',
       notes: '',
       dateIso: '2026-12-25',
       timeSlot: '10:00',
