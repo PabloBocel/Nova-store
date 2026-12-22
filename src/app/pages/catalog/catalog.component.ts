@@ -56,10 +56,17 @@ export class CatalogComponent {
   protected readonly activeCategory = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly selectedBrands = signal<string[]>([]);
+  protected readonly showAllBrands = signal(false);
+  protected readonly minPrice = signal<number | null>(null);
+  protected readonly maxPrice = signal<number | null>(null);
   protected readonly onlyInStock = signal(false);
   protected readonly onlyOnSale = signal(false);
   protected readonly sortBy = signal<SortOption>('default');
+  protected readonly layoutMode = signal<'grid' | 'list'>('grid');
   protected readonly filtersSheetOpen = signal(false);
+
+  private lastScopeKey = '';
 
   protected readonly sortOptions: readonly { value: SortOption; label: string }[] = [
     { value: 'default', label: 'Featured' },
@@ -68,11 +75,40 @@ export class CatalogComponent {
     { value: 'rating-desc', label: 'Top Rated' },
   ];
 
+  protected readonly availableBrands = computed(() => {
+    const counts = new Map<string, number>();
+    for (const p of this.products()) {
+      const brand = p.brand?.trim();
+      if (!brand) continue;
+      counts.set(brand, (counts.get(brand) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  });
+
+  protected readonly visibleBrands = computed(() =>
+    this.showAllBrands() ? this.availableBrands() : this.availableBrands().slice(0, 5),
+  );
+
+  protected readonly priceBounds = computed(() => {
+    const items = this.products();
+    if (items.length === 0) return { min: 0, max: 0 };
+    let min = Infinity;
+    let max = -Infinity;
+    for (const p of items) {
+      if (p.price < min) min = p.price;
+      if (p.price > max) max = p.price;
+    }
+    return { min: Math.floor(min), max: Math.ceil(max) };
+  });
+
   protected readonly activeFilterCount = computed(() => {
-    let count = 0;
+    let count = this.selectedBrands().length;
+    if (this.minPrice() !== null) count++;
+    if (this.maxPrice() !== null) count++;
     if (this.onlyInStock()) count++;
     if (this.onlyOnSale()) count++;
-    if (this.sortBy() !== 'default') count++;
     return count;
   });
 
@@ -89,20 +125,9 @@ export class CatalogComponent {
 
   protected readonly filteredProducts = computed(() => this.applyFiltersAndSort(this.products()));
 
-  protected readonly filteredGroups = computed(() => {
-    return this.allGroups()
-      .map((group) => ({
-        ...group,
-        products: this.applyFiltersAndSort(group.products),
-      }))
-      .filter((group) => group.products.length > 0);
-  });
-
   protected readonly visibleGroups = computed(() => {
-    const groups = this.filteredGroups();
-    const maxPage = Math.max(1, Math.ceil(groups.length / this.groupsPerPage));
-    const safePage = Math.min(this.currentPage(), maxPage);
-    const start = (safePage - 1) * this.groupsPerPage;
+    const groups = this.allGroups();
+    const start = (this.currentPage() - 1) * this.groupsPerPage;
     return groups.slice(start, start + this.groupsPerPage);
   });
 
@@ -112,19 +137,16 @@ export class CatalogComponent {
 
   protected readonly activeTotalCount = computed(() => {
     if (this.viewMode() === 'home') {
-      return this.filteredGroups().length;
+      return this.allGroups().length;
     }
-    if (this.onlyInStock() || this.onlyOnSale()) {
+    if (this.activeFilterCount() > 0) {
       return this.filteredProducts().length;
     }
     return this.total();
   });
 
   protected readonly displayedItemCount = computed(() => {
-    if (this.viewMode() === 'home') {
-      return this.filteredGroups().reduce((sum, group) => sum + group.products.length, 0);
-    }
-    if (this.onlyInStock() || this.onlyOnSale()) {
+    if (this.activeFilterCount() > 0) {
       return this.filteredProducts().length;
     }
     return this.total();
@@ -249,27 +271,6 @@ export class CatalogComponent {
       });
     });
 
-    effect((onCleanup) => {
-      this.sortBy();
-      this.onlyInStock();
-      this.onlyOnSale();
-
-      if (typeof window === 'undefined') return;
-      let rafId = 0;
-      const schedule = () => {
-        rafId = window.requestAnimationFrame(() => {
-          this.resetCarouselScrolls();
-        });
-      };
-      queueMicrotask(schedule);
-
-      onCleanup(() => {
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-        }
-      });
-    });
-
     this.route.queryParamMap
       .pipe(
         tap((params) => {
@@ -278,6 +279,13 @@ export class CatalogComponent {
           const category = q ? null : catParam || null;
           const rawPage = Number(params.get('page') ?? '1');
           const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+
+          const scopeKey = q ? `q:${q}` : category ? `c:${category}` : 'home';
+          if (scopeKey !== this.lastScopeKey) {
+            this.lastScopeKey = scopeKey;
+            this.resetFilters();
+            this.showAllBrands.set(false);
+          }
 
           this.activeQuery.set(q);
           this.activeCategory.set(category);
@@ -387,11 +395,51 @@ export class CatalogComponent {
     }
   }
 
+  isBrandSelected(brand: string): boolean {
+    return this.selectedBrands().includes(brand);
+  }
+
+  toggleBrand(brand: string): void {
+    this.selectedBrands.update((list) =>
+      list.includes(brand) ? list.filter((b) => b !== brand) : [...list, brand],
+    );
+  }
+
+  toggleShowAllBrands(): void {
+    this.showAllBrands.update((v) => !v);
+  }
+
+  setMinPrice(raw: string): void {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      this.minPrice.set(null);
+      return;
+    }
+    const num = Number(trimmed);
+    this.minPrice.set(Number.isFinite(num) && num >= 0 ? num : null);
+  }
+
+  setMaxPrice(raw: string): void {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      this.maxPrice.set(null);
+      return;
+    }
+    const num = Number(trimmed);
+    this.maxPrice.set(Number.isFinite(num) && num >= 0 ? num : null);
+  }
+
+  setLayoutMode(mode: 'grid' | 'list'): void {
+    this.layoutMode.set(mode);
+  }
+
   resetFilters(): void {
+    this.selectedBrands.set([]);
+    this.minPrice.set(null);
+    this.maxPrice.set(null);
     this.onlyInStock.set(false);
     this.onlyOnSale.set(false);
     this.sortBy.set('default');
-    this.currentPage.set(1);
   }
 
   openFiltersSheet(): void {
@@ -402,19 +450,21 @@ export class CatalogComponent {
     this.filtersSheetOpen.set(false);
   }
 
-  private resetCarouselScrolls(): void {
-    for (const ref of this.carouselTracks()) {
-      const el = ref.nativeElement;
-      if (typeof el.scrollTo === 'function') {
-        el.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior });
-      } else {
-        el.scrollLeft = 0;
-      }
-    }
-  }
-
   private applyFiltersAndSort(items: Product[]): Product[] {
     let list = [...items];
+    const brands = this.selectedBrands();
+    if (brands.length > 0) {
+      const brandSet = new Set(brands);
+      list = list.filter((p) => !!p.brand && brandSet.has(p.brand.trim()));
+    }
+    const min = this.minPrice();
+    if (min !== null) {
+      list = list.filter((p) => p.price >= min);
+    }
+    const max = this.maxPrice();
+    if (max !== null) {
+      list = list.filter((p) => p.price <= max);
+    }
     if (this.onlyInStock()) {
       list = list.filter((p) => p.stock > 0 && p.availabilityStatus !== 'Out of Stock');
     }

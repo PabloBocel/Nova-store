@@ -12,6 +12,7 @@ import { formatCategoryLabel } from '../../services/product.service';
 })
 export class ProductCardComponent {
   readonly product = input.required<Product>();
+  readonly layout = input<'grid' | 'list'>('grid');
 
   protected readonly eyebrow = computed(() => {
     const p = this.product();
