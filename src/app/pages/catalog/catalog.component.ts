@@ -249,6 +249,27 @@ export class CatalogComponent {
       });
     });
 
+    effect((onCleanup) => {
+      this.sortBy();
+      this.onlyInStock();
+      this.onlyOnSale();
+
+      if (typeof window === 'undefined') return;
+      let rafId = 0;
+      const schedule = () => {
+        rafId = window.requestAnimationFrame(() => {
+          this.resetCarouselScrolls();
+        });
+      };
+      queueMicrotask(schedule);
+
+      onCleanup(() => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+        }
+      });
+    });
+
     this.route.queryParamMap
       .pipe(
         tap((params) => {
@@ -379,6 +400,17 @@ export class CatalogComponent {
 
   closeFiltersSheet(): void {
     this.filtersSheetOpen.set(false);
+  }
+
+  private resetCarouselScrolls(): void {
+    for (const ref of this.carouselTracks()) {
+      const el = ref.nativeElement;
+      if (typeof el.scrollTo === 'function') {
+        el.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior });
+      } else {
+        el.scrollLeft = 0;
+      }
+    }
   }
 
   private applyFiltersAndSort(items: Product[]): Product[] {

@@ -236,7 +236,7 @@
             <div
               #carouselTrack
               #track
-              class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth select-none cursor-grab py-1.5 gap-2.5 sm:gap-4"
+              class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth select-none cursor-grab py-1.5 gap-2.5 sm:gap-4 [overflow-anchor:none]"
             >
               @for (product of group.products; track product.id) {
                 <div class="w-[172px] sm:w-[256px] shrink-0 snap-start">
