@@ -60,16 +60,20 @@
           </span>
         }
 
-        <select
-          aria-label="Sort products"
-          [value]="sortBy()"
-          (change)="setSort($any($event.target).value)"
-          class="h-8 pl-3 pr-7 rounded-lg bg-nova-white border border-slate-200 hover:border-nova-secondary focus:border-nova-secondary focus:outline-none text-xs font-semibold text-nova-primary cursor-pointer"
-        >
-          @for (opt of sortOptions; track opt.value) {
-            <option [value]="opt.value">Sort: {{ opt.label }}</option>
-          }
-        </select>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-slate-300" aria-hidden="true">·</span>
+          <label for="catalog-sort" class="text-xs font-medium text-nova-text/60 whitespace-nowrap">Sort by</label>
+          <select
+            id="catalog-sort"
+            [value]="sortBy()"
+            (change)="setSort($any($event.target).value)"
+            class="h-8 w-auto px-2.5 rounded-lg bg-nova-white border border-slate-200 hover:border-nova-secondary focus:border-nova-secondary focus:outline-none text-xs font-semibold text-nova-primary cursor-pointer"
+          >
+            @for (opt of sortOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
 

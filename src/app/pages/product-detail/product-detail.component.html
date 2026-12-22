@@ -73,7 +73,7 @@
     </div>
 
     <!-- Tarjeta principal del producto -->
-    <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
+    <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
       <!-- Gallery (Desktop vertical rail + Mobile strip) -->
       <div class="lg:col-span-6 space-y-3">
         <div class="flex gap-4 items-center">
@@ -279,68 +279,106 @@
               <strong class="text-nova-text font-semibold">Returns:</strong> {{ item.returnPolicy }}
             </div>
           </div>
-
-          <div class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-nova-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-            <div class="text-sm text-nova-text/85 leading-snug">
-              <strong class="text-nova-text font-semibold">Availability:</strong> {{ item.stock }} {{ item.stock === 1 ? 'unit' : 'units' }} · SKU {{ item.sku }}
-            </div>
-          </div>
-        </div>
-
-        <!-- Description & Editorial Key-Value Specifications -->
-        <div class="pt-4 border-t border-slate-200 space-y-3">
-          <p class="text-sm text-nova-text/85 leading-relaxed">
-            {{ item.description }}
-          </p>
-          <dl class="divide-y divide-slate-100 text-xs sm:text-sm">
-            <div class="py-2 flex items-center justify-between gap-4">
-              <dt class="text-nova-text/60 font-medium">SKU</dt>
-              <dd class="text-nova-text font-semibold text-right">{{ item.sku }}</dd>
-            </div>
-            @if (item.brand) {
-              <div class="py-2 flex items-center justify-between gap-4">
-                <dt class="text-nova-text/60 font-medium">Brand</dt>
-                <dd class="text-nova-text font-semibold text-right">{{ item.brand }}</dd>
-              </div>
-            }
-            @if (item.dimensions) {
-              <div class="py-2 flex items-center justify-between gap-4">
-                <dt class="text-nova-text/60 font-medium">Dimensions</dt>
-                <dd class="text-nova-text font-semibold text-right tabular-nums">
-                  {{ item.dimensions.width }} x {{ item.dimensions.height }} x {{ item.dimensions.depth }}
-                </dd>
-              </div>
-            }
-            <div class="py-2 flex items-center justify-between gap-4">
-              <dt class="text-nova-text/60 font-medium">Weight</dt>
-              <dd class="text-nova-text font-semibold text-right tabular-nums">{{ item.weight }}</dd>
-            </div>
-            <div class="py-2 flex items-center justify-between gap-4">
-              <dt class="text-nova-text/60 font-medium">Minimum order</dt>
-              <dd class="text-nova-text font-semibold text-right">{{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unit' : 'units' }}</dd>
-            </div>
-            <div class="py-2 flex items-center justify-between gap-4">
-              <dt class="text-nova-text/60 font-medium">Available stock</dt>
-              <dd class="text-nova-text font-semibold text-right">{{ item.stock }} {{ item.stock === 1 ? 'unit' : 'units' }}</dd>
-            </div>
-          </dl>
-          @if (item.tags.length > 0) {
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              @for (tag of item.tags; track tag) {
-                <span class="px-2.5 py-0.5 rounded-full bg-nova-bg border border-slate-200 text-xs font-medium text-nova-primary">
-                  #{{ tag }}
-                </span>
-              }
-            </div>
-          }
         </div>
       </div>
     </div>
+
+    <!-- Description & Specifications Card -->
+    <section class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+      <div class="lg:col-span-6 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-nova-primary">Description</h2>
+        <p class="text-sm text-nova-text/85 leading-relaxed">
+          {{ item.description }}
+        </p>
+        @if (item.tags.length > 0) {
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            @for (tag of item.tags; track tag) {
+              <span class="px-2.5 py-0.5 rounded-full bg-nova-bg border border-slate-200 text-xs font-medium text-nova-primary">
+                #{{ tag }}
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="lg:col-span-6 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-nova-primary">Specifications</h2>
+        <dl class="divide-y divide-slate-100 text-xs sm:text-sm">
+          <div class="py-2 first:pt-0 flex items-center justify-between gap-4">
+            <dt class="text-nova-text/60 font-medium">SKU</dt>
+            <dd class="text-nova-text font-semibold text-right">{{ item.sku }}</dd>
+          </div>
+          @if (item.brand) {
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">Brand</dt>
+              <dd class="text-nova-text font-semibold text-right">{{ item.brand }}</dd>
+            </div>
+          }
+          @if (item.dimensions) {
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">Dimensions</dt>
+              <dd class="text-nova-text font-semibold text-right tabular-nums">
+                {{ item.dimensions.width }} x {{ item.dimensions.height }} x {{ item.dimensions.depth }}
+              </dd>
+            </div>
+          }
+          <div class="py-2 flex items-center justify-between gap-4">
+            <dt class="text-nova-text/60 font-medium">Weight</dt>
+            <dd class="text-nova-text font-semibold text-right tabular-nums">{{ item.weight }}</dd>
+          </div>
+          <div class="py-2 flex items-center justify-between gap-4">
+            <dt class="text-nova-text/60 font-medium">Minimum order</dt>
+            <dd class="text-nova-text font-semibold text-right">{{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unit' : 'units' }}</dd>
+          </div>
+          <div class="py-2 last:pb-0 flex items-center justify-between gap-4">
+            <dt class="text-nova-text/60 font-medium">Available stock</dt>
+            <dd class="text-nova-text font-semibold text-right">{{ item.stock }} {{ item.stock === 1 ? 'unit' : 'units' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Related Products Horizontal Carousel -->
+    @if (relatedProducts().length > 0) {
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">Related products</h2>
+          <div class="hidden sm:inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              (click)="scrollRelated(relatedTrack, -1)"
+              aria-label="Scroll related products left"
+              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="scrollRelated(relatedTrack, 1)"
+              aria-label="Scroll related products right"
+              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div
+          #relatedTrack
+          class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth py-1 gap-2.5 sm:gap-4"
+        >
+          @for (rel of relatedProducts(); track rel.id) {
+            <div class="w-[172px] sm:w-[256px] shrink-0 snap-start">
+              <app-product-card [product]="rel" />
+            </div>
+          }
+        </div>
+      </section>
+    }
 
     <!-- Reviews Section -->
     @if (item.reviews.length > 0) {
@@ -497,48 +535,6 @@
               >
                 {{ showAllReviews() ? 'Show fewer reviews' : 'Show more reviews (' + (item.reviews.length - 2) + ')' }}
               </button>
-            </div>
-          }
-        </div>
-      </section>
-    }
-
-    <!-- Related Products Horizontal Carousel -->
-    @if (relatedProducts().length > 0) {
-      <section class="space-y-3 pt-2">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">Related products</h2>
-          <div class="hidden sm:inline-flex items-center gap-1.5">
-            <button
-              type="button"
-              (click)="scrollRelated(relatedTrack, -1)"
-              aria-label="Scroll related products left"
-              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              (click)="scrollRelated(relatedTrack, 1)"
-              aria-label="Scroll related products right"
-              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div
-          #relatedTrack
-          class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth py-1 gap-2.5 sm:gap-4"
-        >
-          @for (rel of relatedProducts(); track rel.id) {
-            <div class="w-[172px] sm:w-[256px] shrink-0 snap-start">
-              <app-product-card [product]="rel" />
             </div>
           }
         </div>
