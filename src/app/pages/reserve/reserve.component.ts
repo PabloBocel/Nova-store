@@ -57,6 +57,7 @@ export class ReserveComponent {
   protected readonly city = signal('');
   protected readonly notes = signal('');
   protected readonly editingContact = signal(true);
+  protected readonly mobileSummaryOpen = signal(false);
 
   protected readonly calYear = signal(this.currentYear);
   protected readonly calMonth = signal(this.currentMonth);
@@ -171,6 +172,7 @@ export class ReserveComponent {
           this.loading.set(true);
           this.error.set(null);
           this.step.set(1);
+          this.mobileSummaryOpen.set(false);
           this.validationError.set(null);
           this.confirmedReservation.set(null);
         }),
@@ -204,6 +206,10 @@ export class ReserveComponent {
           this.ensureAvailableTimeSlot();
         }
       });
+  }
+
+  toggleMobileSummary(): void {
+    this.mobileSummaryOpen.update((open) => !open);
   }
 
   setDeliveryMode(mode: DeliveryMode): void {
@@ -294,6 +300,7 @@ export class ReserveComponent {
     }
 
     this.editingContact.set(false);
+    this.mobileSummaryOpen.set(false);
     this.validationError.set(null);
     this.step.set(2);
     if (typeof window !== 'undefined') {
@@ -303,6 +310,7 @@ export class ReserveComponent {
 
   backToDeliveryStep(): void {
     this.step.set(1);
+    this.mobileSummaryOpen.set(false);
     this.validationError.set(null);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -340,6 +348,7 @@ export class ReserveComponent {
     });
 
     this.confirmedReservation.set(created);
+    this.mobileSummaryOpen.set(false);
     this.step.set(3);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });

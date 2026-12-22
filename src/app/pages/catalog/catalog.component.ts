@@ -63,7 +63,6 @@ export class CatalogComponent {
   protected readonly onlyInStock = signal(false);
   protected readonly onlyOnSale = signal(false);
   protected readonly sortBy = signal<SortOption>('default');
-  protected readonly layoutMode = signal<'grid' | 'list'>('grid');
   protected readonly filtersSheetOpen = signal(false);
 
   private lastScopeKey = '';
@@ -427,10 +426,6 @@ export class CatalogComponent {
     }
     const num = Number(trimmed);
     this.maxPrice.set(Number.isFinite(num) && num >= 0 ? num : null);
-  }
-
-  setLayoutMode(mode: 'grid' | 'list'): void {
-    this.layoutMode.set(mode);
   }
 
   resetFilters(): void {
