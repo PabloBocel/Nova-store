@@ -1,7 +1,8 @@
 <div class="min-h-screen flex flex-col bg-nova-bg text-nova-text">
-  <app-header />
+  <app-header class="sticky top-0 z-30 block" />
   <main class="flex-1">
     <router-outlet />
   </main>
   <app-footer />
+  <app-reservations-panel />
 </div>
