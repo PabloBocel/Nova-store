@@ -37,31 +37,40 @@
   } @else {
     @let item = product()!;
 
-    <!-- Clean Breadcrumb -->
-    <nav class="flex items-center flex-wrap gap-1.5 text-xs" aria-label="Breadcrumb">
-      <a
-        routerLink="/"
-        class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
+    <!-- Back Button + Clean Breadcrumb -->
+    <div class="flex items-center flex-wrap gap-2.5">
+      <button
+        type="button"
+        (click)="goBack()"
+        class="px-3 py-1.5 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
       >
-        Home
-      </a>
-      <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
-      <a
-        routerLink="/"
-        [queryParams]="{ category: item.category }"
-        class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
-      >
-        {{ categoryLabel() }}
-      </a>
-      <svg class="w-3.5 h-3.5 text-nova-primary/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
-      <span class="text-nova-text font-semibold truncate max-w-[230px] sm:max-w-md">
-        {{ item.title }}
-      </span>
-    </nav>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <nav class="flex items-center flex-wrap gap-1.5 text-xs" aria-label="Breadcrumb">
+        <a
+          routerLink="/"
+          class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
+        >
+          Home
+        </a>
+        <span class="text-nova-primary/35">/</span>
+        <a
+          routerLink="/"
+          [queryParams]="{ category: item.category }"
+          class="text-nova-primary/70 hover:text-nova-secondary hover:underline font-medium transition-colors"
+        >
+          {{ categoryLabel() }}
+        </a>
+        <span class="text-nova-primary/35">/</span>
+        <span class="text-nova-text font-semibold truncate max-w-[200px] sm:max-w-md">
+          {{ item.title }}
+        </span>
+      </nav>
+    </div>
 
     <!-- Tarjeta principal del producto -->
     <div class="bg-nova-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
@@ -154,11 +163,13 @@
           </span>
           <span
             class="px-3 py-1 rounded-full text-xs font-semibold"
-            [class]="isLowOrOutStock()
-              ? 'bg-nova-accent/15 text-nova-accent'
-              : 'bg-nova-secondary/15 text-nova-primary'"
+            [class]="isOutOfStock()
+              ? 'bg-slate-200 text-slate-600'
+              : isLowOrOutStock()
+                ? 'bg-nova-accent/15 text-nova-accent'
+                : 'bg-nova-secondary/15 text-nova-primary'"
           >
-            {{ item.availabilityStatus }}
+            {{ isOutOfStock() ? 'Out of Stock' : item.availabilityStatus + ' (' + item.stock + ')' }}
           </span>
         </div>
 
@@ -177,18 +188,62 @@
           </a>
         </div>
 
-        <div class="flex flex-wrap items-baseline gap-3 py-3 border-y border-nova-bg">
-          <span class="text-2xl sm:text-3xl font-extrabold text-nova-primary">
+        <div class="flex flex-wrap items-baseline gap-2.5 py-3 border-y border-nova-bg">
+          <span class="text-2xl sm:text-3xl font-extrabold text-nova-primary tabular-nums">
             {{ item.price | currency:'USD':'symbol':'1.2-2' }}
           </span>
           @if (originalPrice(); as orig) {
-            <span class="text-sm line-through text-nova-text/45">
+            <span class="text-sm line-through text-nova-text/45 tabular-nums">
               {{ orig | currency:'USD':'symbol':'1.2-2' }}
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-nova-accent/15 text-nova-accent text-xs font-bold">
-              -{{ discountRound() }}%
-            </span>
+            @if (savings(); as saveAmount) {
+              <span class="text-xs font-bold text-nova-secondary">
+                Save {{ saveAmount | currency:'USD':'symbol':'1.2-2' }}
+              </span>
+            }
           }
+        </div>
+
+        <!-- Clean Inline Reserve Action -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5">
+            <div class="inline-flex items-center justify-between bg-nova-bg border border-slate-200 rounded-xl h-11 px-1 w-28 shrink-0">
+              <button
+                type="button"
+                (click)="stepQuantity(-1)"
+                [disabled]="isOutOfStock() || quantity() <= 1"
+                aria-label="Decrease quantity"
+                class="w-8 h-8 rounded-lg hover:bg-nova-white text-nova-primary font-bold disabled:text-slate-300 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                -
+              </button>
+              <span class="text-sm font-bold text-nova-text tabular-nums">{{ isOutOfStock() ? 0 : quantity() }}</span>
+              <button
+                type="button"
+                (click)="stepQuantity(1)"
+                [disabled]="isOutOfStock() || quantity() >= maxQuantity()"
+                aria-label="Increase quantity"
+                class="w-8 h-8 rounded-lg hover:bg-nova-white text-nova-primary font-bold disabled:text-slate-300 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="goToReserve()"
+              [disabled]="isOutOfStock()"
+              class="flex-1 h-11 px-4 rounded-xl text-sm font-bold transition-colors"
+              [class]="isOutOfStock()
+                ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                : 'bg-nova-primary hover:bg-nova-secondary text-nova-white cursor-pointer'"
+            >
+              {{ isOutOfStock() ? 'Out of Stock' : 'Reserve product' }}
+            </button>
+          </div>
+          <p class="text-xs text-nova-text/60">
+            Store pickup or home delivery available on the next step.
+          </p>
         </div>
 
         <!-- Icon Metadata -->
@@ -237,30 +292,52 @@
           </div>
         </div>
 
-        <!-- Description & API Technical Details -->
+        <!-- Description & Editorial Key-Value Specifications -->
         <div class="pt-4 border-t border-slate-200 space-y-3">
           <p class="text-sm text-nova-text/85 leading-relaxed">
             {{ item.description }}
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-nova-text/85 marker:text-nova-secondary">
+          <dl class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">SKU</dt>
+              <dd class="text-nova-text font-semibold text-right">{{ item.sku }}</dd>
+            </div>
+            @if (item.brand) {
+              <div class="py-2 flex items-center justify-between gap-4">
+                <dt class="text-nova-text/60 font-medium">Brand</dt>
+                <dd class="text-nova-text font-semibold text-right">{{ item.brand }}</dd>
+              </div>
+            }
             @if (item.dimensions) {
-              <li>
-                <strong class="font-semibold text-nova-text">Dimensions:</strong>
-                {{ item.dimensions.width }} × {{ item.dimensions.height }} × {{ item.dimensions.depth }}
-              </li>
+              <div class="py-2 flex items-center justify-between gap-4">
+                <dt class="text-nova-text/60 font-medium">Dimensions</dt>
+                <dd class="text-nova-text font-semibold text-right tabular-nums">
+                  {{ item.dimensions.width }} x {{ item.dimensions.height }} x {{ item.dimensions.depth }}
+                </dd>
+              </div>
             }
-            <li>
-              <strong class="font-semibold text-nova-text">Weight:</strong> {{ item.weight }}
-            </li>
-            <li>
-              <strong class="font-semibold text-nova-text">Minimum order:</strong> {{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unit' : 'units' }}
-            </li>
-            @if (item.tags.length > 0) {
-              <li>
-                <strong class="font-semibold text-nova-text">Tags:</strong> {{ item.tags.join(', ') }}
-              </li>
-            }
-          </ul>
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">Weight</dt>
+              <dd class="text-nova-text font-semibold text-right tabular-nums">{{ item.weight }}</dd>
+            </div>
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">Minimum order</dt>
+              <dd class="text-nova-text font-semibold text-right">{{ item.minimumOrderQuantity }} {{ item.minimumOrderQuantity === 1 ? 'unit' : 'units' }}</dd>
+            </div>
+            <div class="py-2 flex items-center justify-between gap-4">
+              <dt class="text-nova-text/60 font-medium">Available stock</dt>
+              <dd class="text-nova-text font-semibold text-right">{{ item.stock }} {{ item.stock === 1 ? 'unit' : 'units' }}</dd>
+            </div>
+          </dl>
+          @if (item.tags.length > 0) {
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              @for (tag of item.tags; track tag) {
+                <span class="px-2.5 py-0.5 rounded-full bg-nova-bg border border-slate-200 text-xs font-medium text-nova-primary">
+                  #{{ tag }}
+                </span>
+              }
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -420,6 +497,48 @@
               >
                 {{ showAllReviews() ? 'Show fewer reviews' : 'Show more reviews (' + (item.reviews.length - 2) + ')' }}
               </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Related Products Horizontal Carousel -->
+    @if (relatedProducts().length > 0) {
+      <section class="space-y-3 pt-2">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base sm:text-xl font-bold text-nova-primary tracking-tight">Related products</h2>
+          <div class="hidden sm:inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              (click)="scrollRelated(relatedTrack, -1)"
+              aria-label="Scroll related products left"
+              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="scrollRelated(relatedTrack, 1)"
+              aria-label="Scroll related products right"
+              class="w-8 h-8 rounded-full bg-nova-white border border-slate-200 hover:border-nova-secondary text-nova-primary flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div
+          #relatedTrack
+          class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth py-1 gap-2.5 sm:gap-4"
+        >
+          @for (rel of relatedProducts(); track rel.id) {
+            <div class="w-[172px] sm:w-[256px] shrink-0 snap-start">
+              <app-product-card [product]="rel" />
             </div>
           }
         </div>

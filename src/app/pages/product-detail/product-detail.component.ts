@@ -1,9 +1,10 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, Location } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
+import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { StarRatingComponent } from '../../components/star-rating/star-rating.component';
 import { Product } from '../../models/product.model';
 import { ProductService, formatCategoryLabel } from '../../services/product.service';
@@ -17,19 +18,23 @@ interface RatingBreakdownRow {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, CurrencyPipe, DecimalPipe, DatePipe, StarRatingComponent],
+  imports: [RouterLink, CurrencyPipe, DecimalPipe, DatePipe, StarRatingComponent, ProductCardComponent],
   templateUrl: './product-detail.component.html',
 })
 export class ProductDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly titleService = inject(Title);
   private readonly productService = inject(ProductService);
 
   protected readonly product = signal<Product | null>(null);
+  protected readonly relatedProducts = signal<Product[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly activeImageIndex = signal(0);
   protected readonly showAllReviews = signal(false);
+  protected readonly quantity = signal(1);
 
   protected readonly galleryImages = computed(() => {
     const p = this.product();
@@ -59,6 +64,25 @@ export class ProductDetailComponent {
     const p = this.product();
     if (!p || p.discountPercentage < 5) return null;
     return p.price / (1 - p.discountPercentage / 100);
+  });
+
+  protected readonly savings = computed(() => {
+    const p = this.product();
+    const orig = this.originalPrice();
+    if (!p || !orig) return null;
+    return orig - p.price;
+  });
+
+  protected readonly isOutOfStock = computed(() => {
+    const p = this.product();
+    if (!p) return true;
+    return p.stock <= 0 || p.availabilityStatus === 'Out of Stock';
+  });
+
+  protected readonly maxQuantity = computed(() => {
+    const p = this.product();
+    if (!p || this.isOutOfStock()) return 0;
+    return Math.min(5, p.stock);
   });
 
   protected readonly discountRound = computed(() => {
@@ -109,6 +133,8 @@ export class ProductDetailComponent {
           this.error.set(null);
           this.activeImageIndex.set(0);
           this.showAllReviews.set(false);
+          this.quantity.set(1);
+          this.relatedProducts.set([]);
         }),
         switchMap((params) => {
           const id = Number(params.get('id'));
@@ -131,6 +157,9 @@ export class ProductDetailComponent {
         this.titleService.setTitle(
           prod ? `${prod.title} - NOVA Store` : 'Product Unavailable - NOVA Store',
         );
+        if (prod) {
+          this.loadRelatedProducts(prod);
+        }
       });
   }
 
@@ -159,5 +188,45 @@ export class ProductDetailComponent {
     if (typeof document !== 'undefined') {
       document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  goBack(): void {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      this.location.back();
+      return;
+    }
+    void this.router.navigate(['/']);
+  }
+
+  stepQuantity(delta: number): void {
+    const max = this.maxQuantity();
+    if (max <= 0) return;
+    this.quantity.update((q) => Math.max(1, Math.min(max, q + delta)));
+  }
+
+  goToReserve(): void {
+    const p = this.product();
+    if (!p || this.isOutOfStock()) return;
+    void this.router.navigate(['/reserve', p.id], {
+      queryParams: this.quantity() > 1 ? { qty: this.quantity() } : {},
+    });
+  }
+
+  scrollRelated(trackEl: HTMLElement, direction: -1 | 1): void {
+    trackEl.scrollBy({ left: direction * 540, behavior: 'smooth' });
+  }
+
+  private loadRelatedProducts(current: Product): void {
+    this.productService
+      .getProductsByCategory(current.category, 8, 0)
+      .pipe(catchError(() => of(null)))
+      .subscribe((response) => {
+        if (!response) {
+          this.relatedProducts.set([]);
+          return;
+        }
+        const filtered = response.products.filter((item) => item.id !== current.id);
+        this.relatedProducts.set(filtered.slice(0, 8));
+      });
   }
 }
