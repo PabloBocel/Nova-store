@@ -328,9 +328,6 @@
                     </button>
                   }
                 </div>
-                <p class="text-[11px] text-nova-text/50 leading-snug">
-                  Simulated availability per date.
-                </p>
               </div>
             </div>
           </div>
@@ -376,12 +373,12 @@
                     <div class="text-xs text-nova-text/65">{{ pm.description }}</div>
                     @if (paymentMethod() === pm.id && pm.id === 'card') {
                       <div class="pt-2 text-xs text-nova-primary font-medium">
-                        Simulated preview: Visa ending in <strong>4242</strong>. No real charge will be made.
+                        No charge is applied until pickup or delivery.
                       </div>
                     }
                     @if (paymentMethod() === pm.id && pm.id === 'transfer') {
                       <div class="pt-2 text-xs text-nova-primary font-medium">
-                        Simulated transfer reference will appear with your confirmation code.
+                        Transfer reference details will be shown with your confirmation code.
                       </div>
                     }
                   </div>
@@ -430,7 +427,7 @@
               </p>
               @if (res.paymentMethod === 'transfer') {
                 <div class="rounded-xl bg-nova-bg border border-slate-200 p-3.5 text-xs text-nova-text/80 max-w-md">
-                  Simulated transfer reference: <strong class="text-nova-primary">TRF-{{ res.code }}</strong>
+                  Transfer reference: <strong class="text-nova-primary">TRF-{{ res.code }}</strong>
                 </div>
               }
               <div class="flex flex-col sm:flex-row gap-2.5 pt-2">

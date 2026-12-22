@@ -18,12 +18,12 @@ export const PAYMENT_METHOD_OPTIONS: readonly PaymentMethodOption[] = [
   {
     id: 'card',
     title: 'Credit or Debit Card',
-    description: 'Visa or Mastercard (simulated checkout)',
+    description: 'Visa or Mastercard',
   },
   {
     id: 'transfer',
     title: 'Bank Transfer',
-    description: 'Instant reference confirmation (simulated)',
+    description: 'Direct bank transfer with reference code',
   },
 ];
 

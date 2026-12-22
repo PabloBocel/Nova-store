@@ -20,7 +20,7 @@ const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
   },
   {
     title: 'Interactive calendar & 24h schedule',
-    description: 'Pick any upcoming date from today onward with simulated 24-hour time availability.',
+    description: 'Pick any upcoming date from today onward with 24-hour time slots.',
     badge: 'New',
   },
   {
