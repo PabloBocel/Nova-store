@@ -12,7 +12,7 @@ Sobre la base de la primera versión (manteniendo intacta la identidad visual y 
 ### 1. Catálogo y navegación
 - **Tarjetas de producto mejoradas (`ProductCardComponent`):** Insignias de descuento y disponibilidad (`Out` / unidades restantes), precio actual con precio anterior tachado, descripción limitada a 2 líneas en escritorio y botón directo **`Reserve`**.
 - **Filtros avanzados en categoría y búsqueda:** Barra lateral izquierda en escritorio y panel inferior (*bottom sheet*) en móvil con filtros por **marca** (con opción *View all*), rango de **precio** (`From` / `To`), **In stock only**, **On sale (5%+)** y selector de ordenamiento (**Featured**, precio y calificación).
-- **Inicio limpio y novedades:** `Home` mantiene el descubrimiento por carruseles horizontales deslizables y el encabezado *sticky* suma una campanita de novedades (*What's new*) junto al contador de reservaciones.
+- **Inicio limpio y encabezado sticky:** `Home` mantiene el descubrimiento por carruseles horizontales deslizables y el encabezado *sticky* integra el acceso directo con contador de reservaciones.
 
 ### 2. Vista detallada del producto (`/product/:id`)
 - **Ficha equilibrada:** Galería de imágenes interactiva, precio con ahorro calculado (`Save $XX.XX`), selector de cantidad en línea con botón **`Reserve product`**, y bloque de garantía, envío y devoluciones.
